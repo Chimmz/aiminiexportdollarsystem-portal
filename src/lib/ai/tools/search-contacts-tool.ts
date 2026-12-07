@@ -19,8 +19,11 @@ export function createSearchContactsTool() {
       query: z.string().describe(
         `The product to search, for international_buyers_of_food_products
           and local_raw_processed_food_product_suppliers. The service to
-          search, for local_packaging_shipping_logistics and
-          local_documentation_regulatory_contacts -- those two have no
+          search, for local_packaging_shipping_logistics,
+          local_documentation_regulatory_contacts,
+          local_packaging_materials_suppliers,
+          local_branding_printing_contacts, and
+          local_processing_equipment_and_services -- those five have no
           product field. The bare term only, nothing else -- this is
           matched as an AND search against the real listing text, so an
           extra word that isn't actually in the data (a role word like
@@ -38,20 +41,28 @@ export function createSearchContactsTool() {
           `Nigeria-based exporter. For international_buyers_of_food_products:
           only the destination country (e.g. "Canada") -- never their own
           base/sourcing location, and don't substitute their own base if
-          no destination's been named, ask instead. For the other three
-          directories (already exclusively Nigerian): a Nigerian state or
-          city instead (their own area is often right, for nearby
-          suppliers); never "Nigeria" itself. If resolving one from
-          earlier in the conversation, only the valid kind for whichever
-          directory applies here. Null/empty only when location genuinely
-          doesn't matter, never as a stand-in for one you couldn't
-          resolve. Pass wording through unchanged -- aliases/regions
-          resolve server-side.`
+          no destination's been named, ask instead. For
+          local_raw_processed_food_product_suppliers and
+          local_documentation_regulatory_contacts (already exclusively
+          Nigerian): a Nigerian state or city instead (their own area is
+          often right, for nearby suppliers); never "Nigeria" itself. For
+          local_packaging_shipping_logistics,
+          local_packaging_materials_suppliers,
+          local_branding_printing_contacts, and
+          local_processing_equipment_and_services: location is never
+          filtered on server-side regardless of what's passed here (most
+          rows there ship/deliver nationwide or never recorded one), so
+          pass null for those unless the user explicitly asked to narrow
+          by place. If resolving one from earlier in the conversation,
+          only the valid kind for whichever directory applies here.
+          Null/empty only when location genuinely doesn't matter, never
+          as a stand-in for one you couldn't resolve. Pass wording
+          through unchanged -- aliases/regions resolve server-side.`
         ),
       contactTypes: z
         .array(z.enum(CONTACT_TYPE_VALUES))
         .nullable()
-        .describe('Which directories to search. Null or empty searches all four.'),
+        .describe('Which directories to search. Null or empty searches all seven.'),
     }),
     execute: async ({ query, locations, contactTypes }) => {
       console.log('[mentor] searchContacts call:', { query, locations, contactTypes });

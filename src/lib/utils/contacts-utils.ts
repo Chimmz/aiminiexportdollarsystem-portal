@@ -17,13 +17,19 @@ export type ContactType =
   | 'international_buyers_of_food_products'
   | 'local_raw_processed_food_product_suppliers'
   | 'local_packaging_shipping_logistics'
-  | 'local_documentation_regulatory_contacts';
+  | 'local_documentation_regulatory_contacts'
+  | 'local_packaging_materials_suppliers'
+  | 'local_branding_printing_contacts'
+  | 'local_processing_equipment_and_services';
 
 export const ALL_CONTACT_TYPES: ContactType[] = [
   'international_buyers_of_food_products',
   'local_raw_processed_food_product_suppliers',
   'local_packaging_shipping_logistics',
   'local_documentation_regulatory_contacts',
+  'local_packaging_materials_suppliers',
+  'local_branding_printing_contacts',
+  'local_processing_equipment_and_services',
 ];
 
 // A technical safety ceiling on the raw DB fetch, not a product-visible
@@ -153,6 +159,17 @@ export interface LogisticsRow {
 // for one usually isn't asking for the other.
 export type DocumentationRow = LogisticsRow;
 
+// Same shape again -- packaging_contacts/branding_contacts/
+// processing_contacts (migration 0037) split out of
+// shipping_logistics_contacts for the same reason documentation_contacts
+// split out of it in 0008: packaging materials, branding/printing, and
+// processing equipment/services are different enough needs from
+// freighting goods that a user asking for one usually isn't asking for
+// the others.
+export type PackagingRow = LogisticsRow;
+export type BrandingRow = LogisticsRow;
+export type ProcessingRow = LogisticsRow;
+
 export function toIntlBuyerCard(row: IntlBuyerRow): ContactCard {
   return {
     type: 'international_buyers_of_food_products',
@@ -221,6 +238,57 @@ export function toLogisticsCard(row: LogisticsRow): ContactCard {
 export function toDocumentationCard(row: DocumentationRow): ContactCard {
   return {
     type: 'local_documentation_regulatory_contacts',
+    name: row.name ?? 'Unnamed provider',
+    location: [row.place, row.state].filter(Boolean).join(', ') || null,
+    summary: row.offer ?? row.service,
+    phone: row.phones,
+    email: row.email,
+    website: null,
+    instagram: null,
+    priceNote: row.price_noted
+      ? `${row.price_noted}${row.month_posted ? ` (as of ${formatMonthYear(row.month_posted)})` : ''}`
+      : null,
+    extra: row.offer && row.service ? `Service: ${row.service}` : null,
+  };
+}
+
+export function toPackagingCard(row: PackagingRow): ContactCard {
+  return {
+    type: 'local_packaging_materials_suppliers',
+    name: row.name ?? 'Unnamed provider',
+    location: [row.place, row.state].filter(Boolean).join(', ') || null,
+    summary: row.offer ?? row.service,
+    phone: row.phones,
+    email: row.email,
+    website: null,
+    instagram: null,
+    priceNote: row.price_noted
+      ? `${row.price_noted}${row.month_posted ? ` (as of ${formatMonthYear(row.month_posted)})` : ''}`
+      : null,
+    extra: row.offer && row.service ? `Service: ${row.service}` : null,
+  };
+}
+
+export function toBrandingCard(row: BrandingRow): ContactCard {
+  return {
+    type: 'local_branding_printing_contacts',
+    name: row.name ?? 'Unnamed provider',
+    location: [row.place, row.state].filter(Boolean).join(', ') || null,
+    summary: row.offer ?? row.service,
+    phone: row.phones,
+    email: row.email,
+    website: null,
+    instagram: null,
+    priceNote: row.price_noted
+      ? `${row.price_noted}${row.month_posted ? ` (as of ${formatMonthYear(row.month_posted)})` : ''}`
+      : null,
+    extra: row.offer && row.service ? `Service: ${row.service}` : null,
+  };
+}
+
+export function toProcessingCard(row: ProcessingRow): ContactCard {
+  return {
+    type: 'local_processing_equipment_and_services',
     name: row.name ?? 'Unnamed provider',
     location: [row.place, row.state].filter(Boolean).join(', ') || null,
     summary: row.offer ?? row.service,

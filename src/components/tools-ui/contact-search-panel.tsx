@@ -10,7 +10,10 @@ import {
   ChevronDownIcon,
   FileTextIcon,
   type LucideIcon,
+  PackageIcon,
   SearchIcon,
+  Settings2Icon,
+  TagIcon,
   TruckIcon,
   UserGroup,
   UsersIcon,
@@ -34,8 +37,17 @@ const CONTACT_TYPE_META: Record<ContactType, { icon: LucideIcon; label: string }
     icon: WarehouseIcon,
     label: 'Local suppliers',
   },
-  local_packaging_shipping_logistics: { icon: TruckIcon, label: 'Logistics & packaging' },
+  // "& packaging" dropped from this label -- packaging materials moved
+  // to their own directory in migration 0037, this one is freight/
+  // trucking only now.
+  local_packaging_shipping_logistics: { icon: TruckIcon, label: 'Shipping & freight' },
   local_documentation_regulatory_contacts: { icon: FileTextIcon, label: 'Documentation' },
+  local_packaging_materials_suppliers: { icon: PackageIcon, label: 'Packaging materials' },
+  local_branding_printing_contacts: { icon: TagIcon, label: 'Branding & printing' },
+  local_processing_equipment_and_services: {
+    icon: Settings2Icon,
+    label: 'Processing equipment & services',
+  },
 };
 
 // Rendered alongside (above, not instead of) ContactsCarousel for the

@@ -7,6 +7,9 @@ import {
   toLocalSupplierCard,
   toLogisticsCard,
   toDocumentationCard,
+  toPackagingCard,
+  toBrandingCard,
+  toProcessingCard,
   type ContactType,
   type ContactCard,
 } from '@/lib/utils/contacts-utils';
@@ -181,6 +184,57 @@ async function searchDocumentation(
     .map(toDocumentationCard);
 }
 
+// Same "never filtered by location" reasoning as searchLogistics above --
+// packaging_contacts/branding_contacts/processing_contacts (migration
+// 0037) carry location on anywhere from none to all of their rows
+// depending on the row (equipment sellers who deliver nationwide vs.
+// local service providers), not consistently enough to make a location
+// filter safe. Each card still shows whatever location it does have.
+async function searchPackaging(query: string): Promise<ContactCard[]> {
+  const supabase = createServiceClient();
+  let q = supabase
+    .from('packaging_contacts')
+    .select('service, name, state, place, offer, price_noted, month_posted, phones, email');
+  if (query.trim()) {
+    q = q.textSearch('search_tsv', query.trim(), { type: 'websearch', config: 'english' });
+  }
+
+  const { data, error } = await q.limit(FETCH_CAP);
+  if (error) throw new Error(`packaging contacts: ${error.message}`);
+
+  return (data ?? []).map(toPackagingCard);
+}
+
+async function searchBranding(query: string): Promise<ContactCard[]> {
+  const supabase = createServiceClient();
+  let q = supabase
+    .from('branding_contacts')
+    .select('service, name, state, place, offer, price_noted, month_posted, phones, email');
+  if (query.trim()) {
+    q = q.textSearch('search_tsv', query.trim(), { type: 'websearch', config: 'english' });
+  }
+
+  const { data, error } = await q.limit(FETCH_CAP);
+  if (error) throw new Error(`branding contacts: ${error.message}`);
+
+  return (data ?? []).map(toBrandingCard);
+}
+
+async function searchProcessing(query: string): Promise<ContactCard[]> {
+  const supabase = createServiceClient();
+  let q = supabase
+    .from('processing_contacts')
+    .select('service, name, state, place, offer, price_noted, month_posted, phones, email');
+  if (query.trim()) {
+    q = q.textSearch('search_tsv', query.trim(), { type: 'websearch', config: 'english' });
+  }
+
+  const { data, error } = await q.limit(FETCH_CAP);
+  if (error) throw new Error(`processing contacts: ${error.message}`);
+
+  return (data ?? []).map(toProcessingCard);
+}
+
 // Each selected type is capped at `limit` on its own, then the combined
 // Every selected type is searched in full and the results combined --
 // no truncation, no favoring one type over another on overflow. Every
@@ -196,6 +250,9 @@ async function runSearch(
       searchLocalSuppliers(query, locations),
     local_packaging_shipping_logistics: () => searchLogistics(query),
     local_documentation_regulatory_contacts: () => searchDocumentation(query, locations),
+    local_packaging_materials_suppliers: () => searchPackaging(query),
+    local_branding_printing_contacts: () => searchBranding(query),
+    local_processing_equipment_and_services: () => searchProcessing(query),
   };
 
   const resultsPerType = await Promise.all(
