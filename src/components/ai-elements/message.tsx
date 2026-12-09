@@ -34,8 +34,17 @@ export type MessageProps = HTMLAttributes<HTMLDivElement> & {
 export const Message = ({ className, from, ...props }: MessageProps) => (
   <div
     className={cn(
-      'group flex w-full max-w-[95%] flex-col gap-2',
-      from === 'user' ? 'is-user ml-auto justify-end' : 'is-assistant',
+      'group flex w-full flex-col gap-2',
+      // User keeps a 95% cap at every width -- it's a right-aligned bubble,
+      // not a full-bleed block, so it shouldn't span edge to edge even on
+      // mobile. Assistant is plain flowing text with no bubble chrome (see
+      // MessageContent below), so there's nothing for a width cap to set
+      // off against on a narrow screen -- it only wasted ~5% of an already
+      // tight mobile column. Kept at sm and up, where the extra width
+      // starts reading as uncomfortably long line lengths instead.
+      from === 'user'
+        ? 'is-user ml-auto max-w-[95%] justify-end'
+        : 'is-assistant max-w-full sm:max-w-[95%]',
       className
     )}
     {...props}

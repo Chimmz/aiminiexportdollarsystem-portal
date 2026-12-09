@@ -1,4 +1,14 @@
-import { Body, Button, Container, Head, Heading, Html, Preview, Section, Text } from 'react-email';
+import {
+  Body,
+  Button,
+  Container,
+  Head,
+  Heading,
+  Html,
+  Preview,
+  Section,
+  Text,
+} from 'react-email';
 
 // Sent once per user, from inside access-actions.ts's
 // activateUserOnFirstMessage, right after it wins the race to flip
@@ -30,8 +40,18 @@ const brand = {
   textTransform: 'uppercase' as const,
   letterSpacing: '0.04em',
 };
-const heading = { fontSize: '20px', fontWeight: 600, color: '#0f172a', margin: '0 0 8px' };
-const subtext = { fontSize: '14px', color: '#475569', margin: '0 0 24px', lineHeight: '22px' };
+const heading = {
+  fontSize: '20px',
+  fontWeight: 600,
+  color: '#0f172a',
+  margin: '0 0 8px',
+};
+const subtext = {
+  fontSize: '14px',
+  color: '#475569',
+  margin: '0 0 24px',
+  lineHeight: '22px',
+};
 const button = {
   backgroundColor: '#15803d',
   color: '#ffffff',
@@ -42,9 +62,17 @@ const button = {
   textDecoration: 'none',
   display: 'inline-block',
 };
-const footer = { fontSize: '12px', color: '#94a3b8', marginTop: '24px', lineHeight: '18px' };
+const footer = {
+  fontSize: '12px',
+  color: '#94a3b8',
+  marginTop: '24px',
+  lineHeight: '18px',
+};
 
-export function TrialUpgradePromptEmail({ firstName, upgradeUrl }: TrialUpgradePromptEmailProps) {
+export function TrialUpgradePromptEmail({
+  firstName,
+  upgradeUrl,
+}: TrialUpgradePromptEmailProps) {
   return (
     <Html>
       <Head />
@@ -54,10 +82,10 @@ export function TrialUpgradePromptEmail({ firstName, upgradeUrl }: TrialUpgradeP
           <Text style={brand}>The AI-Powered Mini Export Dollar System</Text>
           <Heading style={heading}>You&apos;re in, {firstName}</Heading>
           <Text style={subtext}>
-            You just sent your first message to Eva. Your free trial started the moment you
-            did. It is a one time allowance that does not renew, so it is worth upgrading
-            before it runs out if you want uninterrupted help on your way to your first
-            export.
+            You just sent your first message to Eva. Your free trial started the moment
+            you did. It is a one-time allowance that does not renew, so it is worth
+            upgrading before it runs out if you want uninterrupted help on your way to
+            your first export.
           </Text>
 
           <Section style={{ textAlign: 'center' as const }}>

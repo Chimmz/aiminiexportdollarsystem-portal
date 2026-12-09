@@ -4,7 +4,6 @@ import {
   Container,
   Head,
   Heading,
-  Hr,
   Html,
   Preview,
   Section,
@@ -142,7 +141,12 @@ export function UpgradeReceiptEmail({
             </table>
           </Section>
 
-          <Hr style={{ borderColor: '#e2e8f0', margin: '24px 0' }} />
+          {/* A real <Hr> here makes Gmail collapse everything after it
+              behind a "Show clipped/trimmed content" toggle -- Gmail's
+              quoted-reply/signature heuristic treats <hr> as that kind of
+              delimiter, which was hiding the CTA button below. A bordered
+              div reads identically but isn't an actual <hr>. */}
+          <div style={{ borderTop: '1px solid #e2e8f0', margin: '24px 0' }} />
 
           <Section style={{ textAlign: 'center' as const }}>
             <Button href={ctaUrl} style={button}>

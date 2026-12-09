@@ -193,7 +193,7 @@ export function MessageFeedback({
           // parent) already carries the `group` class, so group-hover
           // here responds to hovering the message as a whole, not just
           // this icon row.
-          <span className="ml-1 text-[10px] text-muted-foreground lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100">
+          <span className="ml-1 text-xs text-muted-foreground lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100">
             {timestamp}
           </span>
         ) : null}

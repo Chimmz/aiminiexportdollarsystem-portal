@@ -58,6 +58,29 @@ export function redactSearchContactsOutputs(messages: ModelMessage[]): ModelMess
   });
 }
 
+// A narrow, deterministic backstop under config.ts's prompt-level "call
+// searchKb before answering any export question" rule -- not a
+// replacement for it, since this list is nowhere near a full export
+// vocabulary. It exists because the one failure mode actually observed
+// live, twice, was the model answering a regulatory/compliance acronym
+// question (NAFDAC specifically) straight from memory, confidently and
+// wrongly, without calling the tool at all -- restating the prompt rule
+// a second time did not fix it (see this project's own
+// feedback_tool_ordering_deterministic memory: a model's eagerness to
+// skip a tool call for something it "already knows" is a recurring
+// failure, not a one-off, and prompt text alone doesn't reliably stop
+// it). This catches exactly that narrow, high-confidence class of
+// question and forces the call in code, where prompt wording can't be
+// second-guessed by the model. route.ts only applies this on the first
+// step of a turn (via prepareStep's stepNumber), so it still lets the
+// model call something else first on a later step if it needs to.
+const REGULATORY_KEYWORD_PATTERN =
+  /\b(nafdac|fda|cac|nepc|son|scuml|nxp|duns|haccp|iso\s?22000|export\s+licen[sc]e|export\s+permit|certificate\s+of\s+(origin|inspection)|customs|trademark|tax\s+clearance|tin)\b/i;
+
+export function looksRegulatory(text: string): boolean {
+  return REGULATORY_KEYWORD_PATTERN.test(text);
+}
+
 // "a few minutes" / "N minutes" / "N hours" -- deliberately this coarse,
 // never an exact countdown. The point is to tell someone roughly when to
 // come back, not to expose the underlying token mechanics (see

@@ -4,7 +4,6 @@ import {
   Container,
   Head,
   Heading,
-  Hr,
   Html,
   Preview,
   Section,
@@ -26,6 +25,12 @@ export interface PdfGuideReceiptEmailProps {
   paidAtFormatted: string; // e.g. "November 5, 2026"
   email: string;
   signInUrl: string;
+  // True when the checkout's "add 1 month of Eva" bump was checked -- see
+  // the sales-site webhook route's addOn handling. Swaps the usual "free
+  // trial" bullet/line item for the real thing: a month of access that's
+  // already paid for and just waiting on their first message to start
+  // counting down (createAccessPeriodForPayment's unactivated-period path).
+  addOnMonthActive?: boolean;
 }
 
 const main = { backgroundColor: '#f6f6f4', fontFamily: 'Helvetica, Arial, sans-serif' };
@@ -75,6 +80,7 @@ export function PdfGuideReceiptEmail({
   paidAtFormatted,
   email,
   signInUrl,
+  addOnMonthActive,
 }: PdfGuideReceiptEmailProps) {
   return (
     <Html>
@@ -94,12 +100,25 @@ export function PdfGuideReceiptEmail({
                 `resources` array since it's a trial of an ongoing feature,
                 not a downloadable resource like the other three. */}
             <Text style={listItem}>&bull; {resources[0].title}</Text>
-            <Text style={listItem}>&bull; Free trial access to your AI Export Mentor</Text>
+            <Text style={listItem}>
+              &bull;{' '}
+              {addOnMonthActive
+                ? 'Your first month of AI Export Mentor access, already paid for'
+                : 'Free trial access to your AI Export Mentor'}
+            </Text>
             {resources.slice(1).map((resource) => (
               <Text key={resource.id} style={listItem}>
                 &bull; {resource.title}
               </Text>
             ))}
+          </Section>
+
+          <Section style={{ margin: '0 0 20px' }}>
+            <Text style={subtext}>
+              <strong>Suggested order:</strong> read the first half of the guide, skim the
+              bonus contact lists so you know what&apos;s there, then start chatting with
+              your AI mentor. She&apos;ll pick up from wherever the guide leaves off.
+            </Text>
           </Section>
 
           <Section>
@@ -108,7 +127,9 @@ export function PdfGuideReceiptEmail({
                 <tr style={row}>
                   <td style={rowLabel}>Item</td>
                   <td style={rowValue} align="right">
-                    Export Guide + Directories + AI Mentor Trial
+                    {addOnMonthActive
+                      ? 'Export Guide + Directories + 1 Month AI Mentor'
+                      : 'Export Guide + Directories + AI Mentor Trial'}
                   </td>
                 </tr>
                 <tr style={row}>
@@ -133,7 +154,12 @@ export function PdfGuideReceiptEmail({
             </table>
           </Section>
 
-          <Hr style={{ borderColor: '#e2e8f0', margin: '24px 0' }} />
+          {/* A real <Hr> here makes Gmail collapse everything after it
+              behind a "Show clipped/trimmed content" toggle -- Gmail's
+              quoted-reply/signature heuristic treats <hr> as that kind of
+              delimiter, which was hiding the sign-in button below. A
+              bordered div reads identically but isn't an actual <hr>. */}
+          <div style={{ borderTop: '1px solid #e2e8f0', margin: '24px 0' }} />
 
           <Section style={{ textAlign: 'center' as const }}>
             <Button href={signInUrl} style={button}>

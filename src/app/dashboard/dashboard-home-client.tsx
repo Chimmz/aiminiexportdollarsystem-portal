@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/card';
 import { UsageDonut } from '@/components/charts/usage-donut';
 import { UsageLineChart } from '@/components/charts/usage-line-chart';
+import { GettingStartedTimeline } from '@/components/dashboard/getting-started-timeline';
 import { resources } from '@/lib/mock-data/resources';
 import { FadeIn, HoverLift } from '@/components/motion/fade-in';
 import { AISparkle } from '@/components/ui/ai-sparkle';
@@ -119,9 +120,17 @@ export function DashboardHomeClient({
   const initials = initialsFor(user);
 
   return (
-    <div className="space-y-12 px-8 py-14">
+    // pt-20 (not the plain pt-14 every other breakpoint uses) clears
+    // dashboard/layout.tsx's floating MobileSidebarTrigger -- that button
+    // is `fixed` against the real viewport, not this scrollable panel, so
+    // it was overlapping this page's own welcome heading the moment the
+    // page loaded with no scroll yet. md:pt-14 drops back to the plain
+    // value once that trigger hides itself (md:hidden). px-4 (not px-8)
+    // below sm for the same reason as the mentor chat page's own gutter --
+    // that was a wide fixed inset on an already-narrow screen.
+    <div className="space-y-12 px-4 pt-20 pb-14 sm:px-8 md:pt-14">
       {accessStatus.status === 'trial' && (
-        <FadeIn className="flex flex-col items-start gap-3 rounded-lg border border-accent-gold/30 bg-accent-gold/10 p-4 text-base sm:flex-row sm:items-center sm:text-sm">
+        <FadeIn className="flex flex-col items-start gap-3 rounded-lg border border-accent-gold/30 bg-accent-gold/10 p-4 text-sm sm:flex-row sm:items-center">
           {/* Icon + message stay grouped in their own row even while the
               banner as a whole is stacked on mobile -- sm:contents unwraps
               this div at the sm breakpoint so all three children (icon,
@@ -185,10 +194,18 @@ export function DashboardHomeClient({
         </Card>
       </FadeIn>
 
+      <FadeIn delay={0.07}>
+        <GettingStartedTimeline />
+      </FadeIn>
+
       <FadeIn delay={0.1}>
         <Card className="relative overflow-hidden border-primary/15 bg-radial from-primary/12 via-primary/3 to-transparent shadow-soft">
           <CardHeader>
-            <div className="flex items-center justify-between gap-4">
+            {/* flex-col below sm -- sharing one row with the badge left so
+                little width for the title block that "Chat with Eva" (plus
+                the sparkle icon) was wrapping mid-phrase across 2-3 lines
+                instead of sitting on its own line normally. */}
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
               <div>
                 <CardTitle className="flex items-center gap-1.5 text-xl">
                   Chat with{' '}
@@ -216,7 +233,12 @@ export function DashboardHomeClient({
               />
             </CardContent>
           )}
-          <CardFooter className="gap-3">
+          {/* flex-wrap -- two full-size pill buttons side by side didn't
+              fit this card's own width on a narrow phone with no room left
+              to shrink; without wrap they just overflowed silently past
+              the card's (and the page's) right edge instead of clipping or
+              shrinking. */}
+          <CardFooter className="flex-wrap gap-3">
             <Button
               asChild
               className="rounded-full px-6 active:scale-95 transition-transform"

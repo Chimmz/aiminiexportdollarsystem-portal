@@ -183,7 +183,7 @@ function ConversationMessage({
         )}
       >
         {message.role === 'user' && timestamp ? (
-          <span className="absolute top-0 right-1 text-[10px] text-muted-foreground lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100">
+          <span className="absolute top-0 right-1 text-xs text-muted-foreground lg:opacity-0 lg:transition-opacity lg:group-hover:opacity-100">
             {timestamp}
           </span>
         ) : null}

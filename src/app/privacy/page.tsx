@@ -149,7 +149,17 @@ export default function PrivacyPolicyPage() {
       <Section heading="Contact">
         <p>
           Chimarokem,{' '}
-          <a href="mailto:chima@aipoweredminiexportdollarsystem.online" className="text-foreground underline">
+          {/* break-words matters here specifically: body (layout.tsx) is a
+              flex column, and a flex item's automatic min-width is its
+              min-content size -- for text, the width of its single longest
+              unbreakable word. This email has no spaces/hyphens at all, so
+              without a wrap point the whole page was forced at least that
+              wide on narrow screens, clipping every other line on the page
+              that reached the real viewport edge, not just this one. */}
+          <a
+            href="mailto:chima@aipoweredminiexportdollarsystem.online"
+            className="break-words text-foreground underline"
+          >
             chima@aipoweredminiexportdollarsystem.online
           </a>
           . We aim to respond to any privacy or data request, including a contact-directory removal

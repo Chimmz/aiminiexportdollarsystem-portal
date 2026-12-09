@@ -25,7 +25,7 @@ import { recordTokenUsage } from '@/lib/actions/token-usage-actions';
 import { activateUserOnFirstMessage } from '@/lib/actions/access-actions';
 import { getFxRates } from '@/lib/actions/fx-actions';
 import { buildSystemPrompt } from './config';
-import { checkMentorChatLimits, redactSearchContactsOutputs } from './_utils';
+import { checkMentorChatLimits, looksRegulatory, redactSearchContactsOutputs } from './_utils';
 import { buildWorkingMemoryMessages } from '@/lib/mentor/working-memory';
 import { WORKING_MEMORY_LIMITS } from '@/lib/mentor/limits';
 
@@ -157,6 +157,13 @@ export async function POST(req: Request) {
     isFirstEverMessage
   );
 
+  // See _utils.ts's looksRegulatory for why this exists: a deterministic
+  // backstop for the one failure mode actually observed (a regulatory/
+  // compliance question answered from memory, skipping searchKb
+  // entirely), layered under the broader prompt-level rule, not instead
+  // of it.
+  const forceSearchKbFirst = looksRegulatory(getMessageText(message));
+
   const result = streamText({
     model: chatModel,
     instructions: systemPrompt,
@@ -168,8 +175,11 @@ export async function POST(req: Request) {
     // a suggestNextSteps call, and the final answer, without risking a
     // runaway loop.
     stopWhen: stepCountIs(6),
-    prepareStep: ({ messages: stepMessages }) => ({
+    prepareStep: ({ messages: stepMessages, stepNumber }) => ({
       messages: redactSearchContactsOutputs(stepMessages),
+      ...(forceSearchKbFirst && stepNumber === 0
+        ? { toolChoice: { type: 'tool' as const, toolName: 'searchKb' as const } }
+        : {}),
     }),
     onError: ({ error }) => {
       console.error('[mentor] streamText error:', error);

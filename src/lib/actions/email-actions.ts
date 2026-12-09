@@ -109,6 +109,7 @@ export interface SendPdfGuideReceiptParams {
   paymentReference: string;
   paidAtFormatted: string;
   signInUrl: string;
+  addOnMonthActive?: boolean;
 }
 
 // Called from the sales-site webhook route, right after recordSalesSite-
@@ -125,6 +126,7 @@ export async function sendPdfGuideReceiptEmail(params: SendPdfGuideReceiptParams
       paidAtFormatted: params.paidAtFormatted,
       email: params.to,
       signInUrl: params.signInUrl,
+      addOnMonthActive: params.addOnMonthActive,
     })
   );
 

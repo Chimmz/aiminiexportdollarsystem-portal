@@ -181,20 +181,27 @@
      paragraphs can use Jost for comparison without flipping the default. */
   --font-alt: var(--font-jost);
 
-  /* Fluid type scale: each size holds its default (mobile) value as the
-     clamp() floor and grows toward a larger ceiling by ~1536px viewport
-     width, so every text-* utility scales up on desktop with no per-component
-     changes. Line-heights are untouched (Tailwind's defaults are unitless
-     ratios, so they stay proportional automatically). */
-  --text-xs: clamp(0.75rem, 0.7096rem + 0.1723vw, 0.875rem);
-  --text-sm: clamp(0.875rem, 0.8346rem + 0.1723vw, 1rem);
-  --text-base: clamp(1rem, 0.9193rem + 0.3445vw, 1.25rem);
-  --text-lg: clamp(1.125rem, 1.0039rem + 0.5168vw, 1.5rem);
-  --text-xl: clamp(1.25rem, 1.0885rem + 0.6891vw, 1.75rem);
-  --text-2xl: clamp(1.5rem, 1.2578rem + 1.0336vw, 2.25rem);
-  --text-3xl: clamp(1.875rem, 1.552rem + 1.3781vw, 2.875rem);
-  --text-4xl: clamp(2.25rem, 1.7655rem + 2.0672vw, 3.75rem);
-  --text-5xl: clamp(3rem, 2.354rem + 2.7562vw, 5rem);
+  /* Fluid type scale: each size holds its floor as the clamp() minimum and
+     grows toward a larger ceiling by ~1536px viewport width, so every
+     text-* utility scales up on desktop with no per-component changes.
+     The floor is the mobile value, and is the one thing raised here from
+     the original scale -- every ceiling (and the ~1536px viewport it's
+     reached at) is unchanged, just recomputed to the new floor, so desktop
+     renders exactly as before and only mobile reads larger (now roughly
+     90% of the way from the original stock floor to that same ceiling --
+     up from ~65% a pass earlier, ~35% before that -- so mobile is close
+     to, but still just short of, the desktop ceiling size). Line-heights
+     are untouched (Tailwind's defaults are unitless ratios, so they stay
+     proportional automatically). */
+  --text-xs: clamp(0.8625rem, 0.8585rem + 0.0172vw, 0.875rem);
+  --text-sm: clamp(0.9875rem, 0.9835rem + 0.0172vw, 1rem);
+  --text-base: clamp(1.225rem, 1.2169rem + 0.0345vw, 1.25rem);
+  --text-lg: clamp(1.4625rem, 1.4504rem + 0.0517vw, 1.5rem);
+  --text-xl: clamp(1.7rem, 1.6839rem + 0.0689vw, 1.75rem);
+  --text-2xl: clamp(2.175rem, 2.1508rem + 0.1034vw, 2.25rem);
+  --text-3xl: clamp(2.775rem, 2.7427rem + 0.1378vw, 2.875rem);
+  --text-4xl: clamp(3.6rem, 3.5516rem + 0.2067vw, 3.75rem);
+  --text-5xl: clamp(4.8rem, 4.7354rem + 0.2756vw, 5rem);
 }
 
 h1,

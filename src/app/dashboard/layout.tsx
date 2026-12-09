@@ -67,7 +67,7 @@ export default async function DashboardLayout({
               that component's mentor-route branch depends on owning the
               exact 100svh for its own internal scroll; an in-flow bar above
               it would eat into that and overflow the viewport on mobile. */}
-          <MobileSidebarTrigger className="fixed top-10 left-3 z-50 rounded-full border border-border bg-sidebar text-primary shadow-md md:hidden" />
+          <MobileSidebarTrigger className="fixed top-10 left-4 z-50 rounded-full shadow-md md:hidden" />
           {/* vh/svh resolves against the real viewport regardless of how
               ancestors are sized, rather than depending on flex-stretch
               sizing to count as "definite" through several nested flex

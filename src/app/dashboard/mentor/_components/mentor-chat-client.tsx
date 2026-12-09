@@ -567,8 +567,22 @@ export function MentorChatClient({
           ConversationContent (inside the scrollable box, so it only
           indents the message content, not the scrollbar) and to the
           wrapper around Container below (which needs its own copy now
-          that it can no longer inherit it from here). */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden pt-4 pb-6">
+          that it can no longer inherit it from here). px-3 (not the old
+          asymmetric pl-4/pr-6) on mobile -- that gutter only ever needed
+          to clear the scrollbar at sm and up; below that there's no
+          scrollbar to clear, so the extra width was pure wasted padding
+          on an already-narrow screen. */}
+      {/* pt-16 (not the plain pt-4 every other breakpoint uses) clears
+          dashboard/layout.tsx's floating MobileSidebarTrigger and this
+          rail's own floating toggle -- both are `fixed` against the real
+          viewport, not this column, so without extra room reserved here
+          they overlapped the very first message the moment the page
+          loaded. lg:pt-4 drops back to the plain value only once BOTH
+          buttons have hidden themselves -- the nav trigger at md:hidden,
+          but the rail's own toggle stays floating up through isDesktop's
+          own 1024px (lg) breakpoint in mentor-controls-rail.tsx, later
+          than md. */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden pt-16 pb-3 lg:pt-4">
         <Conversation
           className="min-h-0 flex-1"
           contextRef={stickToBottomContextRef}
@@ -576,7 +590,7 @@ export function MentorChatClient({
             suppressAutoScrollRef.current ? scrollElement.scrollTop : targetScrollTop
           }
         >
-          <ConversationContent className="mb-16 flex flex-col pl-4 pr-6 sm:px-8">
+          <ConversationContent className="mb-16 flex flex-col px-3 sm:px-8">
             <ConversationMessages
               messages={visibleMessages}
               showLoadingIndicator={showLoadingIndicator}
@@ -590,8 +604,8 @@ export function MentorChatClient({
           <ConversationScrollButton />
         </Conversation>
 
-        <div className="pl-4 pr-6 sm:px-8">
-          <Container className="shrink-0 space-y-3 pt-4">
+        <div className="px-3 sm:px-8">
+          <Container className="shrink-0 space-y-3 pt-3">
             {chatSuggestions}
             {promptInput}
           </Container>

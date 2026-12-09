@@ -9,12 +9,21 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { MapPin, Phone, Mail, Globe, AtSign } from 'lucide-react';
+import { MapPin, Phone, Mail, Globe, AtSign, User } from 'lucide-react';
 import type { ContactCard } from '@/lib/utils/contacts-utils';
 
 function initials(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   return (words[0]?.[0] ?? '') + (words[1]?.[0] ?? '');
+}
+
+// Every "no name on the listing" fallback (toIntlBuyerCard's "Unnamed
+// contact", toLocalSupplierCard's "Unnamed supplier", the rest's
+// "Unnamed provider" -- see contacts-utils.ts) starts with "Unnamed" --
+// a generic person icon reads better here than initials like "Up"/"Uc",
+// which look like a real contact's initials rather than a missing name.
+function isUnnamed(name: string): boolean {
+  return name.startsWith('Unnamed');
 }
 
 function escapeRegExp(value: string): string {
@@ -180,7 +189,13 @@ export function ContactsCarousel({
               <div className="flex flex-col gap-3 rounded-2xl border bg-surface-mint/50 p-5">
                 <div className="flex items-start gap-3">
                   <Avatar size="lg">
-                    <AvatarFallback>{initials(contact.name)}</AvatarFallback>
+                    <AvatarFallback>
+                      {isUnnamed(contact.name) ? (
+                        <User className="size-4" />
+                      ) : (
+                        initials(contact.name)
+                      )}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <p

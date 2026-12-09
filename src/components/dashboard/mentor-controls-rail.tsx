@@ -533,12 +533,17 @@ export function MentorControlsRail({
   if (!isDesktop) {
     return (
       <>
+        {/* outline, not the nav sidebar trigger's solid "default" -- this
+            only opens a panel scoped to the mentor page, so it should read
+            as the lower-contrast, secondary one of the two floating
+            buttons. right-4 mirrors that trigger's left-4 for the same
+            vertical offset on the opposite side. */}
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon-sm"
           onClick={() => setMobileOpen((o) => !o)}
           aria-label={mobileOpen ? 'Close chat controls' : 'Open chat controls'}
-          className="fixed top-10 right-6 z-50 rounded-full border border-border bg-sidebar text-primary shadow-md"
+          className="fixed top-10 right-4 z-50 rounded-full shadow-md"
         >
           <SlidersHorizontal className="size-4" />
         </Button>

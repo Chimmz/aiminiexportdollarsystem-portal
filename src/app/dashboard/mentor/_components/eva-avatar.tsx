@@ -10,7 +10,7 @@ export function EvaAvatar({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'relative mt-0.5 size-7 shrink-0 overflow-hidden rounded-full',
+        'relative mt-0.5 size-6 shrink-0 overflow-hidden rounded-full sm:size-7',
         className
       )}
     >
