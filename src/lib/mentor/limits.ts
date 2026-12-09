@@ -15,9 +15,8 @@
 // fresh every single turn), which is what the old trial_messages_limit
 // (10 messages, dropped from `users` in migrations/0014) was
 // approximating by message count instead.
-// Bumped back up to 500k for now (originally 300k, then 200k, briefly
-// reverted to 200k before this).
-export const TRIAL_TOKEN_BUDGET = 500_000;
+// Back down to 300k (history: 300k -> 200k -> 200k again -> 500k -> 300k).
+export const TRIAL_TOKEN_BUDGET = 300_000;
 
 // RATE_LIMIT_WINDOW_HOURS / RATE_LIMIT_TOKENS_*: a separate, rolling-window
 // abuse limit that applies to trial AND paid users alike -- protects the
