@@ -25,7 +25,7 @@ import {
 // read as "wrapping ugly": ragged row heights as the gallery wraps.
 // Fixing the height instead and letting width follow is the same trick a
 // photo contact sheet uses for mixed-orientation shots.
-const CARD_HEIGHT = 380;
+const CARD_HEIGHT = 420;
 
 function cardWidth(isVertical: boolean): number {
   const ratio = isVertical ? 9 / 16 : 16 / 9;

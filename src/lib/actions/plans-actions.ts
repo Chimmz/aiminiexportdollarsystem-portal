@@ -61,3 +61,34 @@ export async function getPlanById(planId: string): Promise<PlanLookup | null> {
     grantsAiAccess: data.grants_ai_access,
   };
 }
+
+export interface PlanRecord {
+  id: string;
+  label: string;
+  priceKobo: number;
+  grantsAiAccess: boolean;
+  isActive: boolean;
+}
+
+// Every plan regardless of is_active, with its price -- unlike
+// getActivePlans (RLS-filtered, upgrade-page display only) and getPlanById
+// (single lookup, no price column). Used by sales-site-recovery-actions.ts
+// to decode a Paystack-verified total back into which plan(s) it actually
+// paid for, which has to consider a discontinued-but-still-referenced plan
+// like 'pdf-guide' exactly as real payment history already does.
+export async function getAllPlans(): Promise<PlanRecord[]> {
+  const supabase = createServiceClient();
+  const { data, error } = await supabase
+    .from('plans')
+    .select('id, label, price_kobo, grants_ai_access, is_active');
+
+  if (error || !data) return [];
+
+  return data.map((row) => ({
+    id: row.id,
+    label: row.label,
+    priceKobo: row.price_kobo,
+    grantsAiAccess: row.grants_ai_access,
+    isActive: row.is_active,
+  }));
+}

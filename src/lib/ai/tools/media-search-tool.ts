@@ -12,10 +12,14 @@ import {
 // kind of topic where a real photo teaches something a paragraph can't.
 export function createMediaSearchTool() {
   return tool({
-    description: `Show real reference photos of product packaging when the
-      conversation is about packaging, labeling, product design, or
-      branding -- instead of only describing it in text. See intent for
-      which of two things applies.`,
+    description: `Show real reference photos of what finished product
+      packaging, labeling, or branding actually LOOKS like -- instead of
+      only describing it in text. See intent for which of two things
+      applies. Not for how to physically seal/package something or which
+      material suits a product (sealing, shrink-wrapping, pouch/bottle
+      choice) -- that's searchVideos' job. Not for a measuring/weighing/
+      arithmetic step either (plain text is enough) -- even when the
+      question happens to mention packaging.`,
     inputSchema: z.object({
       intent: z.enum(['product_or_style_example', 'packaging_rules']).describe(
         `"product_or_style_example": wants to see a specific product's

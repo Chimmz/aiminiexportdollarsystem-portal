@@ -69,6 +69,7 @@ export interface PaystackVerifyResult {
   currency: string;
   domain: 'test' | 'live';
   paidAt: string | null;
+  customerEmail: string | null;
 }
 
 // Always re-verify server-side against Paystack's own API before crediting
@@ -93,6 +94,7 @@ export async function verifyTransaction(reference: string): Promise<PaystackVeri
     currency: json.data.currency,
     domain: json.data.domain,
     paidAt: json.data.paid_at ?? null,
+    customerEmail: json.data.customer?.email ?? null,
   };
 }
 

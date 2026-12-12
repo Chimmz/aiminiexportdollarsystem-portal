@@ -96,6 +96,12 @@ export interface SalesSitePaymentInput {
   amountKobo: number;
   currency: string;
   planId: string;
+  // Defaults to now() -- the normal webhook path calls this within
+  // seconds of the real charge, so "now" and "actually paid at" are the
+  // same moment in practice. sales-site-recovery-actions.ts is the one
+  // caller that needs this to differ, since it can run long after the
+  // real payment (whatever Paystack/Flutterwave itself reports as paid_at).
+  paidAt?: string;
 }
 
 export type RecordSalesSitePaymentResult =
@@ -190,7 +196,7 @@ export async function recordSalesSitePayment(
       amount_kobo: input.amountKobo,
       currency: input.currency,
       status: 'success',
-      paid_at: new Date().toISOString(),
+      paid_at: input.paidAt ?? new Date().toISOString(),
     })
     .select('id')
     .single();
