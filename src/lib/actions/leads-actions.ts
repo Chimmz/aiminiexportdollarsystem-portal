@@ -1,4 +1,5 @@
 import { createServiceClient } from '@/lib/supabase/service';
+import { toTitleCase } from '@/lib/utils/string-utils';
 
 // Writes made on behalf of the separate mini-export-web sales site, via
 // its one server-to-server call (see /api/webhooks/sales-site). That site
@@ -45,7 +46,8 @@ export async function recordCheckoutStarted(
   input: CheckoutStartedInput
 ): Promise<RecordCheckoutStartedResult> {
   const supabase = createServiceClient();
-  const { email, name, phone, reference } = input;
+  const { email, phone, reference } = input;
+  const name = input.name ? toTitleCase(input.name) : input.name;
 
   const { data: existing } = await supabase
     .from('leads')
@@ -118,8 +120,9 @@ export type RecordSalesSitePaymentResult =
 // index would reject a second insert anyway.
 async function findOrCreateLead(
   supabase: ReturnType<typeof createServiceClient>,
-  { email, name, phone }: { email: string; name: string | null; phone: string | null }
+  { email, name: rawName, phone }: { email: string; name: string | null; phone: string | null }
 ): Promise<string> {
+  const name = rawName ? toTitleCase(rawName) : rawName;
   const { data: existing } = await supabase
     .from('leads')
     .select('id, name, phone')
