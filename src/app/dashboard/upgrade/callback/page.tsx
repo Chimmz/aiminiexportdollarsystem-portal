@@ -10,16 +10,17 @@ import { paymentSuccessCopy } from '@/lib/utils/plan-utils';
 // callback_url). Paystack appends ?reference=...&trxref=... itself;
 // Flutterwave appends ?status=...&tx_ref=...&transaction_id=... instead --
 // transaction_id's presence is what tells this page which gateway
-// actually sent the buyer back, since initiateFlutterwavePlanPurchase is
-// the active path now but Paystack's own params are still handled (never
-// deleted, see that function's own comment). The webhook
+// actually sent the buyer back. Paystack is the active path again
+// (upgrade-page-client.tsx), but Flutterwave's own params are still
+// handled below -- its functions were never deleted, just unused, so a
+// stray/old Flutterwave redirect still resolves correctly. The webhook
 // (/api/webhooks/paystack) is the reliable path that credits a Paystack
 // purchase even if the buyer closes the tab before landing here;
-// Flutterwave has no such webhook yet, so this page is the only credit
-// path for it right now (see verifyAndActivateFlutterwavePayment's own
-// comment). Only reached for checkouts NOT started from the mentor page's
-// access-limit bar -- those point straight back at /dashboard/mentor
-// instead (see both initiate* functions' returnTo and
+// Flutterwave has no such webhook, so this page would be its only credit
+// path (see verifyAndActivateFlutterwavePayment's own comment) if it were
+// ever made active again. Only reached for checkouts NOT started from the
+// mentor page's access-limit bar -- those point straight back at
+// /dashboard/mentor instead (see both initiate* functions' returnTo and
 // mentor-chat-client.tsx's arrival effect), which verifies itself and
 // never routes through here at all.
 export default async function UpgradeCallbackPage({

@@ -104,6 +104,14 @@ export interface SalesSitePaymentInput {
   // caller that needs this to differ, since it can run long after the
   // real payment (whatever Paystack/Flutterwave itself reports as paid_at).
   paidAt?: string;
+  // Null for an ordinary sales-site payment -- mini-export-web verifies
+  // with its own gateway call, never ours, so there's no verify response
+  // here to pull these from (see migrations/0038). Only
+  // sales-site-recovery-actions.ts, which does call Paystack's verify API
+  // directly, ever has real values to pass.
+  channel?: string | null;
+  bank?: string | null;
+  cardType?: string | null;
 }
 
 export type RecordSalesSitePaymentResult =
@@ -200,6 +208,9 @@ export async function recordSalesSitePayment(
       currency: input.currency,
       status: 'success',
       paid_at: input.paidAt ?? new Date().toISOString(),
+      channel: input.channel ?? null,
+      bank: input.bank ?? null,
+      card_type: input.cardType ?? null,
     })
     .select('id')
     .single();

@@ -1,8 +1,11 @@
+'use server';
+
 import { verifyTransaction } from '@/lib/payments/paystack';
 import { recordSalesSitePayment } from '@/lib/actions/leads-actions';
 import { getAllPlans, getPlanById } from '@/lib/actions/plans-actions';
 import { sendPdfGuideReceiptEmail, sendUpgradeReceiptEmail } from '@/lib/actions/email-actions';
 import { formatPlanPrice } from '@/lib/utils/plan-utils';
+import { requireAdmin } from '@/lib/actions/admin-actions';
 
 // USE THIS to recover a lead who genuinely paid (verifiable on Paystack)
 // but has no payments row here -- e.g. their browser never made it back to
@@ -54,6 +57,13 @@ export type RecoverMissedSalesSitePaymentResult =
 export async function recoverMissedSalesSitePayment(
   input: RecoverMissedSalesSitePaymentInput
 ): Promise<RecoverMissedSalesSitePaymentResult> {
+  // This file is 'use server', so this function is a real Server Action
+  // endpoint callable directly by anyone who can reach it, independent of
+  // whether /admin/leads's own page gate ever rendered the button that
+  // calls it -- this check is what actually enforces admin-only, not the
+  // UI around it.
+  await requireAdmin();
+
   let txn;
   try {
     txn = await verifyTransaction(input.paymentReference);
@@ -122,6 +132,9 @@ export async function recoverMissedSalesSitePayment(
     currency: txn.currency,
     planId,
     paidAt: txn.paidAt ?? undefined,
+    channel: txn.channel,
+    bank: txn.bank,
+    cardType: txn.cardType,
   });
 
   if (result.status === 'error') {
@@ -143,6 +156,9 @@ export async function recoverMissedSalesSitePayment(
       currency: txn.currency,
       planId: addOnPlanId,
       paidAt: txn.paidAt ?? undefined,
+      channel: txn.channel,
+      bank: txn.bank,
+      cardType: txn.cardType,
     });
     if (addOnResult.status !== 'error') addOnPaymentId = addOnResult.paymentId;
   }

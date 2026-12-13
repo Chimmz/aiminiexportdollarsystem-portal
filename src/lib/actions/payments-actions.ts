@@ -233,6 +233,9 @@ export async function verifyAndActivatePayment(
     planId: payment.plan_id,
     expectedAmountKobo: payment.amount_kobo,
     verifiedAmountKobo: verified.amountKobo,
+    channel: verified.channel,
+    bank: verified.bank,
+    cardType: verified.cardType,
   });
   if (!credited) return { status: 'failed' };
 
@@ -312,6 +315,14 @@ export async function creditPayment(params: {
   planId: string;
   expectedAmountKobo: number;
   verifiedAmountKobo: number;
+  // Only ever set by the Paystack path (see paystack.ts's
+  // PaystackVerifyResult) -- Flutterwave's own verify result has no
+  // equivalent, so verifyAndActivateFlutterwavePayment just omits these,
+  // leaving the payments row's channel/bank/card_type null, same as any
+  // sales-site payment (see migrations/0038).
+  channel?: string | null;
+  bank?: string | null;
+  cardType?: string | null;
 }): Promise<boolean> {
   if (params.verifiedAmountKobo !== params.expectedAmountKobo) {
     console.error('[payments] amount mismatch, refusing to credit:', params);
@@ -329,7 +340,13 @@ export async function creditPayment(params: {
 
   const { data: claimed } = await supabase
     .from('payments')
-    .update({ status: 'success', paid_at: new Date().toISOString() })
+    .update({
+      status: 'success',
+      paid_at: new Date().toISOString(),
+      channel: params.channel ?? null,
+      bank: params.bank ?? null,
+      card_type: params.cardType ?? null,
+    })
     .eq('id', params.paymentId)
     .eq('status', 'pending')
     .select('id, payment_reference, amount_kobo, paid_at')

@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 import { Container } from '@/components/layout/container';
 import { FadeIn, HoverLift } from '@/components/motion/fade-in';
 import { formatNaira } from '@/components/ui/naira-sign';
-import { initiateFlutterwavePlanPurchase } from '@/lib/actions/payments-actions';
+import { initiatePlanPurchase } from '@/lib/actions/payments-actions';
 import { formatPlanPrice, planPerMonthLabel, type PlanTier } from '@/lib/utils/plan-utils';
 import type { AccessStatus } from '@/lib/utils/user-utils';
 
@@ -97,12 +97,12 @@ export function UpgradePageClient({
   // to the mentor page instead of the generic Upgrade callback page.
   const returnTo = useSearchParams().get('from') === 'mentor' ? 'mentor' : undefined;
 
-  // Flutterwave only for now -- initiatePlanPurchase (Paystack) stays
-  // fully intact in payments-actions.ts, just not called from here. Swap
-  // this one call back if Paystack needs to be the active gateway again.
+  // Paystack again, now that it has a real webhook-backed credit path and
+  // reports channel/bank/card_type (migrations/0038) -- Flutterwave's own
+  // functions stay fully intact in payments-actions.ts, just unused here.
   async function handleUpgradeClick(planId: string) {
     setPendingPlanId(planId);
-    const result = await initiateFlutterwavePlanPurchase(planId, returnTo);
+    const result = await initiatePlanPurchase(planId, returnTo);
     if ('error' in result) {
       setPendingPlanId(null);
       toast('Could not start checkout', { description: result.error });

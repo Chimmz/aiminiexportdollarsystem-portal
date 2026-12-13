@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'motion/react';
-import { HomeIcon, UploadIcon, FolderIcon, FlaskConicalIcon } from 'lucide-react';
+import { HomeIcon, UploadIcon, FolderIcon, FlaskConicalIcon, ShieldIcon } from 'lucide-react';
 import { AISparkle } from '@/components/ui/ai-sparkle';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { useMentorChatState } from '@/contexts/mentor-context';
@@ -50,6 +50,14 @@ function devNavItemsFor(user: CurrentUser): NavItem[] {
   return [{ href: '/dev/rag-lab', label: 'RAG Lab', icon: FlaskConicalIcon }];
 }
 
+// Unlike devNavItemsFor above, this has to work in production -- /admin
+// (src/app/admin/) is the real admin dashboard, not a dev-only tool, so
+// it's only ever gated on role, never NODE_ENV.
+function adminNavItemsFor(user: CurrentUser): NavItem[] {
+  if (user.role !== 'admin') return [];
+  return [{ href: '/admin', label: 'Admin', icon: ShieldIcon }];
+}
+
 function displayNameFor(user: CurrentUser) {
   return user.fullName?.trim() || user.email.split('@')[0];
 }
@@ -75,7 +83,10 @@ export function AppSidebar({ user }: { user: CurrentUser }) {
   const pathname = usePathname();
   const displayName = displayNameFor(user);
   const initials = initialsFor(user);
-  const devNavItems = devNavItemsFor(user);
+  // Admin and RAG Lab are both "internal tooling" links, same section,
+  // one separator -- not two separately-gated groups, even though their
+  // visibility rules differ (role-only vs role+NODE_ENV).
+  const internalNavItems = [...adminNavItemsFor(user), ...devNavItemsFor(user)];
   const { setOpen, isMobile, setOpenMobile } = useSidebar();
   const { hasMessages } = useMentorChatState();
 
@@ -204,14 +215,12 @@ export function AppSidebar({ user }: { user: CurrentUser }) {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {devNavItems.length > 0 && (
+        {internalNavItems.length > 0 && (
           <>
             <SidebarSeparator className="mx-3 w-auto" />
             <SidebarGroup className="px-3">
               <SidebarGroupContent>
-                <SidebarMenu className="gap-2">
-                  {devNavItems.map(renderNavItem)}
-                </SidebarMenu>
+                <SidebarMenu className="gap-2">{internalNavItems.map(renderNavItem)}</SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
           </>

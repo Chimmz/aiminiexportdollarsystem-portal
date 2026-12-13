@@ -93,6 +93,9 @@ export async function POST(req: Request) {
         planId: payment.plan_id,
         expectedAmountKobo: payment.amount_kobo,
         verifiedAmountKobo: verified.amountKobo,
+        channel: verified.channel,
+        bank: verified.bank,
+        cardType: verified.cardType,
       });
     }
   } catch (err) {

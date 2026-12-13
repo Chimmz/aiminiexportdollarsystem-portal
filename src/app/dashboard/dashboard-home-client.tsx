@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRightIcon, MegaphoneIcon, MessageCircleIcon } from 'lucide-react';
+import { AlertTriangleIcon, ArrowRightIcon, MegaphoneIcon, MessageCircleIcon } from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
@@ -192,6 +192,26 @@ export function DashboardHomeClient({
             </div>
           </CardContent>
         </Card>
+      </FadeIn>
+
+      {/* Deliberately a solid, inverted block (bg-foreground, not a soft
+          tint like AccessLimitBar's amber banner) -- the one thing on this
+          page meant to visually outrank everything else, right before the
+          order it's warning about. Added after a real customer skipped
+          straight to contacts/Eva and misread the whole funnel as "just
+          find contacts" -- see feedback_verify_before_customer_claims /
+          reference_pdf_guide_location in Claude's memory for the full
+          story. Not dismissible: this isn't a one-time announcement, it's
+          a standing correction for the single most common way people get
+          stuck here. */}
+      <FadeIn delay={0.06}>
+        <div className="flex items-start gap-3 rounded-xl bg-foreground px-4 py-3 text-background shadow-soft">
+          <AlertTriangleIcon className="mt-0.5 size-4 shrink-0 text-accent-gold" />
+          <p className="text-sm">
+            <span className="font-semibold">Read the guide first.</span> Jumping straight to
+            contacts or Eva before it is the #1 way people get stuck or go in the wrong order.
+          </p>
+        </div>
       </FadeIn>
 
       <FadeIn delay={0.07}>

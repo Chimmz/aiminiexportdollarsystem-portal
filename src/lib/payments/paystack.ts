@@ -70,6 +70,14 @@ export interface PaystackVerifyResult {
   domain: 'test' | 'live';
   paidAt: string | null;
   customerEmail: string | null;
+  // How the charge was actually paid ('card', 'bank_transfer', 'ussd',
+  // 'bank', 'mobile_money', 'qr') -- see migrations/0038. bank/cardType
+  // come from the same authorization object Paystack always includes,
+  // regardless of channel (e.g. a bank transfer's authorization.bank is
+  // still the paying bank, not just a card issuer).
+  channel: string | null;
+  bank: string | null;
+  cardType: string | null;
 }
 
 // Always re-verify server-side against Paystack's own API before crediting
@@ -95,7 +103,65 @@ export async function verifyTransaction(reference: string): Promise<PaystackVeri
     domain: json.data.domain,
     paidAt: json.data.paid_at ?? null,
     customerEmail: json.data.customer?.email ?? null,
+    channel: json.data.channel ?? null,
+    bank: json.data.authorization?.bank ?? null,
+    cardType: json.data.authorization?.card_type ?? null,
   };
+}
+
+export interface PaystackTransactionSummary {
+  reference: string;
+  amountKobo: number;
+  currency: string;
+  paidAt: string | null;
+  customerEmail: string | null;
+}
+
+// Backs the admin Leads page's reconciliation panel -- lists successful
+// charges Paystack actually has on file, for diffing against our own
+// `payments.payment_reference` to surface a charge that succeeded but
+// never got recorded here (e.g. the buyer's browser never made it back
+// to mini-export-web's callback page, so its webhook to us never fired --
+// see sales-site-recovery-actions.ts). Paginates through every page
+// within the window rather than just the first, but stops at MAX_PAGES as
+// a safety cap against an unexpectedly huge date range.
+const MAX_RECONCILIATION_PAGES = 10;
+
+export async function listRecentSuccessfulTransactions(
+  sinceIso: string
+): Promise<PaystackTransactionSummary[]> {
+  const results: PaystackTransactionSummary[] = [];
+  let page = 1;
+
+  while (page <= MAX_RECONCILIATION_PAGES) {
+    const url = new URL(`${PAYSTACK_API_BASE}/transaction`);
+    url.searchParams.set('status', 'success');
+    url.searchParams.set('from', sinceIso);
+    url.searchParams.set('perPage', '50');
+    url.searchParams.set('page', String(page));
+
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${getSecretKey()}` } });
+    const json = await res.json();
+    if (!res.ok || !json?.status) {
+      throw new Error(`Paystack list transactions failed: ${json?.message ?? res.statusText}`);
+    }
+
+    for (const txn of json.data ?? []) {
+      results.push({
+        reference: txn.reference,
+        amountKobo: txn.amount,
+        currency: txn.currency,
+        paidAt: txn.paid_at ?? null,
+        customerEmail: txn.customer?.email ?? null,
+      });
+    }
+
+    const pageCount = json.meta?.pageCount ?? 1;
+    if (page >= pageCount) break;
+    page += 1;
+  }
+
+  return results;
 }
 
 // HMAC-SHA512 of the raw request body, timing-safe compared against the
