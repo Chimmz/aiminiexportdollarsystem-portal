@@ -261,6 +261,39 @@ async function runSearch(
   return resultsPerType.flat();
 }
 
+// Postgres `websearch` tsquery ANDs every word in `query` together, so a
+// descriptive qualifier the model included (dry, fresh, transparent,
+// frozen, raw) zeroes out an otherwise-real match the moment it isn't
+// literally in that row's text -- a row that only says "cat fish" never
+// matches a query of "dry cat fish". Rather than trying to prompt-engineer
+// the model into knowing in advance which of its own words isn't real
+// (unreliable -- see search-contacts-tool.ts's query description, which
+// already tries this for role words like "supplier"), this retries with
+// the leading word dropped, one at a time, until something matches or the
+// query runs out -- in English the qualifier almost always precedes the
+// core product/service noun ("dry" cat fish, "fresh" egusi, "transparent"
+// ziplock), so trimming from the front recovers the bare term the data
+// actually uses.
+async function runSearchWithQueryTrimming(
+  query: string,
+  locations: string[] | null,
+  contactTypes: ContactType[]
+): Promise<{ contacts: ContactCard[]; relaxedQuery: boolean }> {
+  const words = query.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) {
+    return { contacts: await runSearch(query, locations, contactTypes), relaxedQuery: false };
+  }
+
+  for (let i = 0; i < words.length; i++) {
+    const attempt = words.slice(i).join(' ');
+    const contacts = await runSearch(attempt, locations, contactTypes);
+    if (contacts.length > 0) {
+      return { contacts, relaxedQuery: i > 0 };
+    }
+  }
+  return { contacts: [], relaxedQuery: false };
+}
+
 export interface SearchContactsResult {
   contacts: ContactCard[];
   // True when these contacts only turned up after dropping a constraint
@@ -269,6 +302,7 @@ export interface SearchContactsResult {
   // broadened result as an exact match.
   relaxedLocation: boolean;
   relaxedContactTypes: boolean;
+  relaxedQuery: boolean;
 }
 
 // locations and contactTypes are the model's own best guess at what the
@@ -290,19 +324,25 @@ export async function searchContacts({
   // this resolved array, never the model's raw wording.
   const resolvedLocations = resolveLocations(locations, await getKnownCountries());
 
-  const exact = await runSearch(query, resolvedLocations, contactTypes);
-  if (exact.length > 0) {
-    return { contacts: exact, relaxedLocation: false, relaxedContactTypes: false };
+  const exact = await runSearchWithQueryTrimming(query, resolvedLocations, contactTypes);
+  if (exact.contacts.length > 0) {
+    return {
+      contacts: exact.contacts,
+      relaxedLocation: false,
+      relaxedContactTypes: false,
+      relaxedQuery: exact.relaxedQuery,
+    };
   }
 
   const hasLocations = Boolean(resolvedLocations && resolvedLocations.length > 0);
   if (hasLocations) {
-    const withoutLocation = await runSearch(query, null, contactTypes);
-    if (withoutLocation.length > 0) {
+    const withoutLocation = await runSearchWithQueryTrimming(query, null, contactTypes);
+    if (withoutLocation.contacts.length > 0) {
       return {
-        contacts: withoutLocation,
+        contacts: withoutLocation.contacts,
         relaxedLocation: true,
         relaxedContactTypes: false,
+        relaxedQuery: withoutLocation.relaxedQuery,
       };
     }
   }
@@ -324,15 +364,16 @@ export async function searchContacts({
       ? ALL_CONTACT_TYPES
       : ALL_CONTACT_TYPES.filter((t) => t !== 'international_buyers_of_food_products');
 
-    const everyType = await runSearch(query, null, widenedTypes);
-    if (everyType.length > 0) {
+    const everyType = await runSearchWithQueryTrimming(query, null, widenedTypes);
+    if (everyType.contacts.length > 0) {
       return {
-        contacts: everyType,
+        contacts: everyType.contacts,
         relaxedLocation: hasLocations,
         relaxedContactTypes: true,
+        relaxedQuery: everyType.relaxedQuery,
       };
     }
   }
 
-  return { contacts: [], relaxedLocation: false, relaxedContactTypes: false };
+  return { contacts: [], relaxedLocation: false, relaxedContactTypes: false, relaxedQuery: false };
 }

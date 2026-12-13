@@ -74,28 +74,33 @@ export function createSearchContactsTool() {
         const resolvedContactTypes =
           contactTypes && contactTypes.length > 0 ? contactTypes : ALL_CONTACT_TYPES;
 
-        const { contacts, relaxedLocation, relaxedContactTypes } = await searchContacts({
-          query,
-          locations,
-          contactTypes: resolvedContactTypes,
-        });
+        const { contacts, relaxedLocation, relaxedContactTypes, relaxedQuery } =
+          await searchContacts({
+            query,
+            locations,
+            contactTypes: resolvedContactTypes,
+          });
 
         if (contacts.length === 0) {
           return {
             contacts: [],
-            note: 'No matching contacts were found in the directories for this search, even after dropping the location and searching every directory. Tell the user plainly, and ask a clarifying question (a different product/service term, or a specific location) rather than guessing one yourself.',
+            note: 'No matching contacts were found in the directories for this search, even after dropping the location, trimming qualifier words off the query, and searching every directory. Tell the user plainly, and ask a clarifying question (a different product/service term, or a specific location) rather than guessing one yourself.',
           };
         }
         // locations/contactTypes above were the model's own guess (often
-        // carried over from an earlier, unrelated turn) -- searchContacts
-        // already retried without them if the exact search came back
-        // empty, so these contacts may not actually be in `locations` or
-        // confined to the requested directories. Say so plainly instead of
-        // presenting a broadened result as if it were an exact match.
-        if (relaxedLocation || relaxedContactTypes) {
+        // carried over from an earlier, unrelated turn), and query may have
+        // included a qualifier word (dry, fresh, transparent...) that isn't
+        // literally in the listing text -- searchContacts already retried
+        // without them if the exact search came back empty, so these
+        // contacts may not actually be in `locations`, confined to the
+        // requested directories, or an exact match for every word in
+        // `query`. Say so plainly instead of presenting a broadened result
+        // as if it were an exact match.
+        if (relaxedLocation || relaxedContactTypes || relaxedQuery) {
           const locationLabel =
             locations && locations.length > 0 ? locations.join(', ') : null;
           const whatWasDropped = [
+            relaxedQuery ? 'a qualifier word in the search term' : null,
             relaxedLocation ? 'the location filter' : null,
             relaxedContactTypes ? 'which directory it searched' : null,
           ]
