@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { formatNaira } from '@/components/ui/naira-sign';
 import { RecoverPaymentButton } from '@/components/admin/recover-payment-button';
+import { BackfillCheckoutAmountsButton } from '@/components/admin/backfill-checkout-amounts-button';
 import { getAdminLeadsList, getUnrecordedPaystackPayments } from '@/lib/actions/admin-actions';
 
 const FUNNEL_STAGE_LABELS: Record<string, string> = {
@@ -74,8 +75,9 @@ export default async function AdminLeadsPage() {
       )}
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between gap-3">
           <CardTitle>All leads</CardTitle>
+          <BackfillCheckoutAmountsButton />
         </CardHeader>
         <CardContent className="overflow-x-auto px-0">
           <table className="w-full text-sm">
@@ -85,6 +87,7 @@ export default async function AdminLeadsPage() {
                 <th className="px-(--card-spacing) py-2 font-medium">Email</th>
                 <th className="px-(--card-spacing) py-2 font-medium">Phone</th>
                 <th className="px-(--card-spacing) py-2 font-medium">Stage</th>
+                <th className="px-(--card-spacing) py-2 font-medium">Would&apos;ve paid</th>
                 <th className="px-(--card-spacing) py-2 font-medium">Created</th>
               </tr>
             </thead>
@@ -99,12 +102,24 @@ export default async function AdminLeadsPage() {
                       {FUNNEL_STAGE_LABELS[lead.funnelStage] ?? lead.funnelStage}
                     </Badge>
                   </td>
+                  <td className="px-(--card-spacing) py-2">
+                    {lead.lastCheckoutAmountKobo == null ? (
+                      '—'
+                    ) : (
+                      <>
+                        {formatNairaAmount(lead.lastCheckoutAmountKobo)}
+                        {lead.lastCheckoutPlanLabel ? (
+                          <span className="text-muted-foreground"> &middot; {lead.lastCheckoutPlanLabel}</span>
+                        ) : null}
+                      </>
+                    )}
+                  </td>
                   <td className="px-(--card-spacing) py-2">{formatDate(lead.createdAt)}</td>
                 </tr>
               ))}
               {leads.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-(--card-spacing) py-6 text-center text-muted-foreground">
+                  <td colSpan={6} className="px-(--card-spacing) py-6 text-center text-muted-foreground">
                     No leads yet.
                   </td>
                 </tr>

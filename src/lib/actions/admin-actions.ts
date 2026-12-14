@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { createServiceClient } from '@/lib/supabase/service';
 import { requireCurrentUser } from '@/lib/actions/user-actions';
-import { listRecentSuccessfulTransactions } from '@/lib/payments/paystack';
+import { listRecentSuccessfulTransactions, listRecentTransactions } from '@/lib/payments/paystack';
 import type { CurrentUser } from '@/lib/utils/user-utils';
 import { INTAKE_QUESTIONS } from '@/lib/utils/intake-utils';
 
@@ -152,6 +152,13 @@ export interface AdminLeadRow {
   funnelStage: string;
   createdAt: string;
   convertedUserId: string | null;
+  // The pre-payment checkout attempt's own amount/plan (migrations/0039),
+  // null for a lead that never got as far as checkout_started, or one
+  // whose attempt predates that migration and hasn't been backfilled yet
+  // (see backfillLeadCheckoutAmounts below).
+  lastCheckoutPlanLabel: string | null;
+  lastCheckoutAmountKobo: number | null;
+  lastCheckoutCurrency: string | null;
 }
 
 // Newest first, capped -- a nurture/recovery worklist, not a full export;
@@ -162,20 +169,114 @@ export async function getAdminLeadsList(): Promise<AdminLeadRow[]> {
   const supabase = createServiceClient();
   const { data, error } = await supabase
     .from('leads')
-    .select('id, name, email, phone, funnel_stage, created_at, converted_user_id')
+    .select(
+      `id, name, email, phone, funnel_stage, created_at, converted_user_id,
+       last_checkout_amount_kobo, last_checkout_currency,
+       last_checkout_plan:plans(label)`
+    )
     .order('created_at', { ascending: false })
     .limit(LEADS_LIST_LIMIT);
   if (error) throw new Error(`admin leads list: ${error.message}`);
 
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    phone: row.phone,
-    funnelStage: row.funnel_stage,
-    createdAt: row.created_at,
-    convertedUserId: row.converted_user_id,
-  }));
+  return (data ?? []).map((row) => {
+    // Same to-one-embed-inferred-as-array quirk getAdminPaymentsList
+    // already works around -- last_checkout_plan_id is a plain FK, so
+    // PostgREST returns a single object at runtime.
+    const plan = row.last_checkout_plan as unknown as { label: string } | null;
+    return {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      phone: row.phone,
+      funnelStage: row.funnel_stage,
+      createdAt: row.created_at,
+      convertedUserId: row.converted_user_id,
+      lastCheckoutPlanLabel: plan?.label ?? null,
+      lastCheckoutAmountKobo: row.last_checkout_amount_kobo,
+      lastCheckoutCurrency: row.last_checkout_currency,
+    };
+  });
+}
+
+export interface LeadCheckoutBackfillSummary {
+  backfilled: number;
+  unmatched: number;
+}
+
+// One-off (but re-runnable) catch-up for leads whose checkout attempt
+// predates migrations/0039, or landed before mini-export-web's own
+// checkout-initiation code was updated to actually write
+// last_checkout_amount_kobo itself -- Paystack still has the amount for
+// an abandoned/failed attempt on its own side even though neither of
+// this project's tables ever captured it (confirmed live: every current
+// checkout_started lead has zero rows in `payments`, which only gets
+// written once a charge succeeds). Matches by email, taking the LATEST
+// Paystack transaction for that email in the window -- same
+// "overwritten on each new attempt" semantics last_checkout_reference
+// itself already uses, and leads.email is unique, so there's exactly one
+// current attempt to find per lead, not several to disambiguate between.
+export async function backfillLeadCheckoutAmounts(): Promise<LeadCheckoutBackfillSummary> {
+  await requireAdmin();
+  const supabase = createServiceClient();
+
+  const { data: candidateRows, error } = await supabase
+    .from('leads')
+    .select('id, email, created_at')
+    .in('funnel_stage', ['checkout_started', 'payment_failed', 'abandoned'])
+    .is('last_checkout_amount_kobo', null);
+  if (error) throw new Error(`checkout amount backfill: ${error.message}`);
+
+  const candidates = candidateRows ?? [];
+  if (candidates.length === 0) return { backfilled: 0, unmatched: 0 };
+
+  const earliest = candidates.reduce(
+    (min, row) => (row.created_at < min ? row.created_at : min),
+    candidates[0].created_at
+  );
+
+  // No status filter -- an unresolved lead's attempt could currently sit
+  // in any of Paystack's own non-success states (abandoned, failed, even
+  // still "pending" if it's very recent).
+  const [transactions, { data: planRows, error: plansError }] = await Promise.all([
+    listRecentTransactions(earliest),
+    supabase.from('plans').select('id, price_kobo'),
+  ]);
+  if (plansError) throw new Error(`checkout amount backfill: ${plansError.message}`);
+
+  const planIdByAmount = new Map((planRows ?? []).map((p) => [p.price_kobo, p.id]));
+
+  const latestTxnByEmail = new Map<string, (typeof transactions)[number]>();
+  for (const txn of transactions) {
+    if (!txn.customerEmail) continue;
+    const key = txn.customerEmail.toLowerCase();
+    const existing = latestTxnByEmail.get(key);
+    if (!existing || txn.createdAt > existing.createdAt) {
+      latestTxnByEmail.set(key, txn);
+    }
+  }
+
+  let backfilled = 0;
+  let unmatched = 0;
+  for (const lead of candidates) {
+    const txn = latestTxnByEmail.get(lead.email.toLowerCase());
+    if (!txn) {
+      unmatched += 1;
+      continue;
+    }
+
+    const { error: updateError } = await supabase
+      .from('leads')
+      .update({
+        last_checkout_plan_id: planIdByAmount.get(txn.amountKobo) ?? null,
+        last_checkout_amount_kobo: txn.amountKobo,
+        last_checkout_currency: txn.currency,
+      })
+      .eq('id', lead.id);
+    if (updateError) throw new Error(`checkout amount backfill: ${updateError.message}`);
+    backfilled += 1;
+  }
+
+  return { backfilled, unmatched };
 }
 
 export interface UnrecordedPaystackPayment {
@@ -470,6 +571,57 @@ export async function getAdminUserDetail(userId: string): Promise<AdminUserDetai
     onboardingFacts: facts.filter((f) => f.source === 'intake'),
     inferredFacts: facts.filter((f) => f.source !== 'intake'),
   };
+}
+
+export interface TokenSpenderRow {
+  userId: string;
+  email: string;
+  fullName: string | null;
+  tokens: number;
+}
+
+const TOP_SPENDERS_LIMIT = 10;
+
+// Backs the Token usage page's bar chart. token_usage has one row per
+// mentor turn (recordTokenUsage), never a per-user running total, so
+// there's no column to sort/limit on directly -- at this user base size,
+// pulling every row and summing in memory is simpler than standing up a
+// materialized view or RPC just for a top-10 list.
+export async function getTopTokenSpenders(): Promise<TokenSpenderRow[]> {
+  const supabase = createServiceClient();
+  const { data: usageRows, error } = await supabase.from('token_usage').select('user_id, tokens');
+  if (error) throw new Error(`top token spenders: ${error.message}`);
+
+  const totalsByUser = new Map<string, number>();
+  for (const row of usageRows ?? []) {
+    totalsByUser.set(row.user_id, (totalsByUser.get(row.user_id) ?? 0) + row.tokens);
+  }
+  if (totalsByUser.size === 0) return [];
+
+  const topUserIds = Array.from(totalsByUser.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, TOP_SPENDERS_LIMIT)
+    .map(([userId]) => userId);
+
+  const { data: userRows, error: usersError } = await supabase
+    .from('users')
+    .select('id, email, full_name')
+    .in('id', topUserIds);
+  if (usersError) throw new Error(`top token spenders: ${usersError.message}`);
+
+  const userById = new Map((userRows ?? []).map((u) => [u.id, u]));
+  // Re-sorted by the same totalsByUser order rather than trusting the
+  // `in` query's own row order, which Postgres doesn't guarantee matches
+  // the id list's order.
+  return topUserIds.map((userId) => {
+    const u = userById.get(userId);
+    return {
+      userId,
+      email: u?.email ?? 'Unknown',
+      fullName: u?.full_name ?? null,
+      tokens: totalsByUser.get(userId) ?? 0,
+    };
+  });
 }
 
 export interface AdminConversationUser {

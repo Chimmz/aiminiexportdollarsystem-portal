@@ -9,6 +9,7 @@ import {
   MessagesSquareIcon,
   ArrowLeftIcon,
   ContactRoundIcon,
+  GaugeIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -36,6 +37,7 @@ const navItems = [
   { href: '/admin/users', label: 'Users', icon: UsersIcon },
   { href: '/admin/payments', label: 'Payments', icon: ReceiptTextIcon },
   { href: '/admin/conversations', label: 'Conversations', icon: MessagesSquareIcon },
+  { href: '/admin/token-usage', label: 'Token usage', icon: GaugeIcon },
 ];
 
 export function AdminSidebar() {

@@ -113,29 +113,41 @@ export interface PaystackTransactionSummary {
   reference: string;
   amountKobo: number;
   currency: string;
+  status: string;
+  // Always present, unlike paidAt (null until/unless the charge actually
+  // succeeds) -- the one timestamp every transaction has from the moment
+  // initializeTransaction creates it, which is what the checkout-amount
+  // backfill below needs to find the LATEST attempt for an email whose
+  // checkout never succeeded.
+  createdAt: string;
   paidAt: string | null;
   customerEmail: string | null;
 }
 
-// Backs the admin Leads page's reconciliation panel -- lists successful
-// charges Paystack actually has on file, for diffing against our own
-// `payments.payment_reference` to surface a charge that succeeded but
-// never got recorded here (e.g. the buyer's browser never made it back
-// to mini-export-web's callback page, so its webhook to us never fired --
-// see sales-site-recovery-actions.ts). Paginates through every page
-// within the window rather than just the first, but stops at MAX_PAGES as
-// a safety cap against an unexpectedly huge date range.
+// Backs the admin Leads page's reconciliation panel -- lists charges
+// Paystack actually has on file, for diffing against our own
+// `payments.payment_reference` (successful ones only, via the status
+// param below) to surface a charge that succeeded but never got recorded
+// here (e.g. the buyer's browser never made it back to mini-export-web's
+// callback page, so its webhook to us never fired -- see
+// sales-site-recovery-actions.ts), and for backfilling
+// leads.last_checkout_amount_kobo on an old abandoned/failed attempt (no
+// status filter, so every status in the window comes back -- see
+// admin-actions.ts's backfillLeadCheckoutAmounts). Paginates through
+// every page within the window rather than just the first, but stops at
+// MAX_PAGES as a safety cap against an unexpectedly huge date range.
 const MAX_RECONCILIATION_PAGES = 10;
 
-export async function listRecentSuccessfulTransactions(
-  sinceIso: string
+export async function listRecentTransactions(
+  sinceIso: string,
+  status?: 'success' | 'failed' | 'abandoned'
 ): Promise<PaystackTransactionSummary[]> {
   const results: PaystackTransactionSummary[] = [];
   let page = 1;
 
   while (page <= MAX_RECONCILIATION_PAGES) {
     const url = new URL(`${PAYSTACK_API_BASE}/transaction`);
-    url.searchParams.set('status', 'success');
+    if (status) url.searchParams.set('status', status);
     url.searchParams.set('from', sinceIso);
     url.searchParams.set('perPage', '50');
     url.searchParams.set('page', String(page));
@@ -151,6 +163,8 @@ export async function listRecentSuccessfulTransactions(
         reference: txn.reference,
         amountKobo: txn.amount,
         currency: txn.currency,
+        status: txn.status,
+        createdAt: txn.created_at,
         paidAt: txn.paid_at ?? null,
         customerEmail: txn.customer?.email ?? null,
       });
@@ -162,6 +176,12 @@ export async function listRecentSuccessfulTransactions(
   }
 
   return results;
+}
+
+export async function listRecentSuccessfulTransactions(
+  sinceIso: string
+): Promise<PaystackTransactionSummary[]> {
+  return listRecentTransactions(sinceIso, 'success');
 }
 
 // HMAC-SHA512 of the raw request body, timing-safe compared against the
