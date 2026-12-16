@@ -7,6 +7,11 @@ interface LeadCaptureBody {
   name?: string | null;
   phone?: string | null;
   reference?: string | null;
+  // First-touch attribution -- see recordCheckoutStarted for why these are
+  // only ever filled in once, never overwritten by a later call.
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
 }
 
 // Called server-to-server by mini-export-web the moment someone submits
@@ -34,6 +39,9 @@ export async function POST(req: Request) {
     name: body.name?.trim() || null,
     phone: body.phone?.trim() || null,
     reference: body.reference?.trim() || null,
+    utmSource: body.utmSource ?? null,
+    utmMedium: body.utmMedium ?? null,
+    utmCampaign: body.utmCampaign ?? null,
   });
 
   if (result.status === 'error') {

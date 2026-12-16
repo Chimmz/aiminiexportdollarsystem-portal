@@ -13,6 +13,12 @@ export interface CheckoutStartedInput {
   name: string | null;
   phone: string | null;
   reference: string | null;
+  // First-touch attribution -- only ever filled in, never overwritten on a
+  // later call (unlike name/phone/reference below), since the point is
+  // "where this lead originally came from", not their most recent visit.
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
 }
 
 export type RecordCheckoutStartedResult =
@@ -46,12 +52,12 @@ export async function recordCheckoutStarted(
   input: CheckoutStartedInput
 ): Promise<RecordCheckoutStartedResult> {
   const supabase = createServiceClient();
-  const { email, phone, reference } = input;
+  const { email, phone, reference, utmSource, utmMedium, utmCampaign } = input;
   const name = input.name ? toTitleCase(input.name) : input.name;
 
   const { data: existing } = await supabase
     .from('leads')
-    .select('id, funnel_stage')
+    .select('id, funnel_stage, utm_source')
     .ilike('email', email)
     .maybeSingle();
 
@@ -60,6 +66,13 @@ export async function recordCheckoutStarted(
     if (name) updates.name = name;
     if (phone) updates.phone = phone;
     if (reference) updates.last_checkout_reference = reference;
+    // Only fill in if this lead has no first-touch attribution yet --
+    // never overwrite an already-recorded one with a later visit's values.
+    if (!existing.utm_source) {
+      if (utmSource) updates.utm_source = utmSource;
+      if (utmMedium) updates.utm_medium = utmMedium;
+      if (utmCampaign) updates.utm_campaign = utmCampaign;
+    }
     if ((FUNNEL_RANK[existing.funnel_stage] ?? 0) < FUNNEL_RANK.checkout_started) {
       updates.funnel_stage = 'checkout_started';
     }
@@ -71,7 +84,16 @@ export async function recordCheckoutStarted(
 
   const { data: created, error } = await supabase
     .from('leads')
-    .insert({ email, name, phone, last_checkout_reference: reference, funnel_stage: 'checkout_started' })
+    .insert({
+      email,
+      name,
+      phone,
+      last_checkout_reference: reference,
+      funnel_stage: 'checkout_started',
+      utm_source: utmSource ?? null,
+      utm_medium: utmMedium ?? null,
+      utm_campaign: utmCampaign ?? null,
+    })
     .select('id')
     .single();
 
@@ -112,6 +134,17 @@ export interface SalesSitePaymentInput {
   channel?: string | null;
   bank?: string | null;
   cardType?: string | null;
+  // Whatever campaign touch actually led to THIS payment -- a Meta ad's
+  // {{campaign.name}}, or "checkout_recovery"/"email_1" from a recovery
+  // email's CTA link. Distinct from leads.utm_* (the lead's original,
+  // first-touch campaign), since the two can differ once a recovery email
+  // re-engages someone who first arrived from an ad. Null until
+  // mini-export-web's checkout flow is updated to carry these through and
+  // send them in its webhook call.
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
 }
 
 export type RecordSalesSitePaymentResult =
@@ -211,6 +244,10 @@ export async function recordSalesSitePayment(
       channel: input.channel ?? null,
       bank: input.bank ?? null,
       card_type: input.cardType ?? null,
+      utm_source: input.utmSource ?? null,
+      utm_medium: input.utmMedium ?? null,
+      utm_campaign: input.utmCampaign ?? null,
+      utm_content: input.utmContent ?? null,
     })
     .select('id')
     .single();

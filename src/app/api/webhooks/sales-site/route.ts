@@ -30,6 +30,14 @@ interface SalesSitePaymentBody {
   // handling below for why it isn't just a bigger amountKobo on the base
   // payment.
   addOn?: { planId: string; amountKobo: number } | null;
+  // The campaign touch that actually led to this payment -- see
+  // recordSalesSitePayment's own fields for why these are distinct from
+  // leads.utm_*. Optional: absent until mini-export-web's checkout flow is
+  // updated to read and forward them.
+  utmSource?: string | null;
+  utmMedium?: string | null;
+  utmCampaign?: string | null;
+  utmContent?: string | null;
 }
 
 export async function POST(req: Request) {
@@ -71,6 +79,10 @@ export async function POST(req: Request) {
     amountKobo,
     currency: body.currency ?? 'NGN',
     planId,
+    utmSource: body.utmSource ?? null,
+    utmMedium: body.utmMedium ?? null,
+    utmCampaign: body.utmCampaign ?? null,
+    utmContent: body.utmContent ?? null,
   });
 
   if (result.status === 'error') {
@@ -97,6 +109,10 @@ export async function POST(req: Request) {
       amountKobo: body.addOn.amountKobo,
       currency: body.currency ?? 'NGN',
       planId: body.addOn.planId,
+      utmSource: body.utmSource ?? null,
+      utmMedium: body.utmMedium ?? null,
+      utmCampaign: body.utmCampaign ?? null,
+      utmContent: body.utmContent ?? null,
     });
     if (addOnResult.status === 'error') {
       console.error('[sales-site webhook] addOn record failed:', addOnResult.message);

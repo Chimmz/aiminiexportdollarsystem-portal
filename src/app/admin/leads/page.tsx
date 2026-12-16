@@ -3,7 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { formatNaira } from '@/components/ui/naira-sign';
 import { RecoverPaymentButton } from '@/components/admin/recover-payment-button';
 import { BackfillCheckoutAmountsButton } from '@/components/admin/backfill-checkout-amounts-button';
+import { BrevoTestLab } from '@/components/admin/brevo-test-lab';
+import { SendRecoveryEmailCard } from '@/components/admin/send-recovery-email-card';
 import { getAdminLeadsList, getUnrecordedPaystackPayments } from '@/lib/actions/admin-actions';
+import { getBrevoListOptions } from '@/lib/actions/brevo-lab-actions';
 
 const FUNNEL_STAGE_LABELS: Record<string, string> = {
   email_captured: 'Email captured',
@@ -32,14 +35,41 @@ function formatDate(iso: string): string {
 }
 
 export default async function AdminLeadsPage() {
-  const [leads, unrecorded] = await Promise.all([
+  const [leads, unrecorded, brevoLists] = await Promise.all([
     getAdminLeadsList(),
     getUnrecordedPaystackPayments(),
+    getBrevoListOptions(),
   ]);
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">Leads</h1>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Send recovery email</CardTitle>
+          <CardDescription>
+            Sends &quot;email 1&quot; of the checkout-recovery sequence via Resend, from Chima&apos;s
+            address, to one lead at a time.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SendRecoveryEmailCard leads={leads.filter((lead) => lead.funnelStage !== 'converted')} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Brevo test lab</CardTitle>
+          <CardDescription>
+            Add one of your own test addresses to a Brevo list to fire whatever automation
+            triggers on it -- never touches the real leads table.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <BrevoTestLab lists={brevoLists} />
+        </CardContent>
+      </Card>
 
       {unrecorded.length > 0 && (
         <Card className="ring-destructive/30">
