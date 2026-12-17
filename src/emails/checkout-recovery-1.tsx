@@ -9,13 +9,30 @@ export interface CheckoutRecovery1EmailProps {
   continueUrl: string;
 }
 
-export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecovery1EmailProps) {
+export function CheckoutRecovery1Email({
+  firstName,
+  continueUrl,
+}: CheckoutRecovery1EmailProps) {
   return (
     <Html>
       <Head />
       <Preview>{firstName}, what changed your mind?</Preview>
-      <Body style={{ margin: 0, padding: 0, backgroundColor: '#eaf5ee', fontFamily: 'Arial, Helvetica, sans-serif' }}>
-        <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} border={0} style={{ backgroundColor: '#eaf5ee' }}>
+      <Body
+        style={{
+          margin: 0,
+          padding: 0,
+          backgroundColor: '#eaf5ee',
+          fontFamily: 'Arial, Helvetica, sans-serif',
+        }}
+      >
+        <table
+          role="presentation"
+          width="100%"
+          cellPadding={0}
+          cellSpacing={0}
+          border={0}
+          style={{ backgroundColor: '#eaf5ee' }}
+        >
           <tbody>
             <tr>
               <td align="center" style={{ padding: '32px 16px' }}>
@@ -25,7 +42,13 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
                   cellPadding={0}
                   cellSpacing={0}
                   border={0}
-                  style={{ maxWidth: 600, width: '100%', backgroundColor: '#ffffff', borderRadius: 12, overflow: 'hidden' }}
+                  style={{
+                    maxWidth: 600,
+                    width: '100%',
+                    backgroundColor: '#ffffff',
+                    borderRadius: 12,
+                    overflow: 'hidden',
+                  }}
                 >
                   <tbody>
                     <tr>
@@ -46,18 +69,41 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
                     </tr>
 
                     <tr>
-                      <td style={{ padding: '20px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
+                      <td
+                        style={{
+                          padding: '20px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
                         {firstName}, hey!
                       </td>
                     </tr>
                     <tr>
-                      <td style={{ padding: '16px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
-                        Quick one. You got close to grabbing your AI-powered Mini Export Dollar System bundle.
+                      <td
+                        style={{
+                          padding: '16px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
+                        Quick one. You got close to grabbing your AI-powered Mini Export
+                        Dollar System bundle.
                       </td>
                     </tr>
                     <tr>
-                      <td style={{ padding: '12px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
-                        And I want to make sure everything it comes with is still fresh in your mind.
+                      <td
+                        style={{
+                          padding: '12px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
+                        And I want to make sure everything it comes with is still fresh in
+                        your mind.
                       </td>
                     </tr>
 
@@ -118,7 +164,12 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
                           src="https://aipoweredminiexportdollarsystem.online/_next/image?url=%2Fassets%2Ffull-bundle-marked-bonus.jpg&w=1080&q=75"
                           width={600}
                           alt="The full AI-powered Mini Export Dollar System bundle"
-                          style={{ display: 'block', width: '100%', maxWidth: 600, height: 'auto' }}
+                          style={{
+                            display: 'block',
+                            width: '100%',
+                            maxWidth: 600,
+                            height: 'auto',
+                          }}
                         />
                       </td>
                     </tr>
@@ -133,35 +184,97 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
                     </tr>
 
                     <tr>
-                      <td style={{ padding: '24px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
+                      <td
+                        style={{
+                          padding: '24px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
                         {firstName}, that&apos;s everything, still here.
                       </td>
                     </tr>
                     <tr>
-                      <td style={{ padding: '12px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
-                        But not at this price forever. The more people join, the more likely the price goes up.
+                      <td
+                        style={{
+                          padding: '12px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
+                        But not at this price forever. The more people join, the more
+                        likely the price goes up soon.
                       </td>
                     </tr>
                     <tr>
-                      <td style={{ padding: '12px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
-                        The sooner you&apos;re in, the less you pay for the exact same system.
+                      <td
+                        style={{
+                          padding: '12px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
+                        The sooner you&apos;re in, the less you pay for the exact same
+                        system.
                       </td>
                     </tr>
 
                     <tr>
-                      <td style={{ padding: '20px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
+                      <td
+                        style={{
+                          padding: '20px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
                         If you go in and it&apos;s not for you, you&apos;re covered.
                       </td>
                     </tr>
                     <tr>
-                      <td style={{ padding: '12px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
-                        Read the guide. Message one contact. Ask your AI mentor 10 real questions.
+                      <td
+                        style={{
+                          padding: '12px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
+                        Read the guide. Message one contact. Ask your AI mentor 10 real
+                        questions.
                       </td>
                     </tr>
                     <tr>
-                      <td style={{ padding: '12px 32px 0 32px', fontSize: 16, lineHeight: '26px', color: '#23272b' }}>
-                        Do that in your first 3 months. If it&apos;s still not working for you, email me directly.
+                      <td
+                        style={{
+                          padding: '12px 32px 0 32px',
+                          fontSize: 16,
+                          lineHeight: '26px',
+                          color: '#23272b',
+                        }}
+                      >
+                        Do that in your first 3 months. If you&apos;ve put in the work and
+                        still haven&apos;t made your first export, email me directly.
                         Every naira back. No argument.
+                      </td>
+                    </tr>
+                    <tr>
+                      <td
+                        style={{
+                          padding: '12px 32px 0 32px',
+                          fontSize: 13,
+                          lineHeight: '20px',
+                          color: '#8a9089',
+                          fontStyle: 'italic',
+                        }}
+                      >
+                        P.S. This guarantee is for your Simple PDF Guide purchase (that
+                        comes with the AI mentor free trial and contacts). AI mentor plan
+                        upgrades are prepaid and non-refundable, since every mentor
+                        conversation carries a real cost on our end.
                       </td>
                     </tr>
 
@@ -181,10 +294,18 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
 
                     <tr>
                       <td align="center" style={{ padding: '24px 32px 32px 32px' }}>
-                        <table role="presentation" cellPadding={0} cellSpacing={0} border={0}>
+                        <table
+                          role="presentation"
+                          cellPadding={0}
+                          cellSpacing={0}
+                          border={0}
+                        >
                           <tbody>
                             <tr>
-                              <td align="center" style={{ backgroundColor: '#1b6b44', borderRadius: 8 }}>
+                              <td
+                                align="center"
+                                style={{ backgroundColor: '#1b6b44', borderRadius: 8 }}
+                              >
                                 <a
                                   href={continueUrl}
                                   style={{
@@ -206,7 +327,14 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
                     </tr>
 
                     <tr>
-                      <td style={{ padding: '0 32px 32px 32px', fontSize: 15, lineHeight: '24px', color: '#23272b' }}>
+                      <td
+                        style={{
+                          padding: '0 32px 32px 32px',
+                          fontSize: 15,
+                          lineHeight: '24px',
+                          color: '#23272b',
+                        }}
+                      >
                         Chima
                         <br />
                         Founder, The AI-powered Mini Export Dollar System
@@ -214,8 +342,13 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
                     </tr>
 
                     <tr>
-                      <td align="center" style={{ backgroundColor: '#f3f4f5', padding: '28px 32px' }}>
-                        <p style={{ margin: '0 0 12px 0', fontSize: 12, color: '#555b61' }}>
+                      <td
+                        align="center"
+                        style={{ backgroundColor: '#f3f4f5', padding: '28px 32px' }}
+                      >
+                        <p
+                          style={{ margin: '0 0 12px 0', fontSize: 12, color: '#555b61' }}
+                        >
                           <a
                             href="https://www.facebook.com/profile.php?id=61596637042361"
                             style={{ color: '#1b6b44', textDecoration: 'none' }}
@@ -223,12 +356,19 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
                             Reach out on Facebook
                           </a>
                         </p>
-                        <p style={{ margin: '0 0 6px 0', fontSize: 12, color: '#555b61' }}>
-                          <a href="https://aipoweredminiexportdollarsystem.online" style={{ color: '#1b6b44', textDecoration: 'none' }}>
+                        <p
+                          style={{ margin: '0 0 6px 0', fontSize: 12, color: '#555b61' }}
+                        >
+                          <a
+                            href="https://aipoweredminiexportdollarsystem.online"
+                            style={{ color: '#1b6b44', textDecoration: 'none' }}
+                          >
                             aipoweredminiexportdollarsystem.online
                           </a>
                         </p>
-                        <p style={{ margin: '0 0 6px 0', fontSize: 12, color: '#555b61' }}>
+                        <p
+                          style={{ margin: '0 0 6px 0', fontSize: 12, color: '#555b61' }}
+                        >
                           +234 811 126 8763 &middot;{' '}
                           <a
                             href="mailto:chima@aipoweredminiexportdollarsystem.online"
@@ -237,8 +377,11 @@ export function CheckoutRecovery1Email({ firstName, continueUrl }: CheckoutRecov
                             chima@aipoweredminiexportdollarsystem.online
                           </a>
                         </p>
-                        <p style={{ margin: '12px 0 0 0', fontSize: 12, color: '#8a9089' }}>
-                          You&apos;re receiving this because you started an order with the AI-powered Mini Export Dollar System.
+                        <p
+                          style={{ margin: '12px 0 0 0', fontSize: 12, color: '#8a9089' }}
+                        >
+                          You&apos;re receiving this because you started an order with the
+                          AI-powered Mini Export Dollar System.
                         </p>
                       </td>
                     </tr>
@@ -257,7 +400,13 @@ function Feature({ icon, title, body }: { icon: string; title: string; body: str
   return (
     <tr>
       <td style={{ padding: '24px 32px 0 32px' }}>
-        <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} border={0}>
+        <table
+          role="presentation"
+          width="100%"
+          cellPadding={0}
+          cellSpacing={0}
+          border={0}
+        >
           <tbody>
             <tr>
               <td width={48} valign="top" style={{ paddingRight: 16 }}>
@@ -279,8 +428,26 @@ function Feature({ icon, title, body }: { icon: string; title: string; body: str
                 </table>
               </td>
               <td valign="top">
-                <p style={{ margin: '0 0 4px 0', fontSize: 16, fontWeight: 'bold', color: '#23272b' }}>{title}</p>
-                <p style={{ margin: 0, fontSize: 14, lineHeight: '22px', color: '#555b61' }}>{body}</p>
+                <p
+                  style={{
+                    margin: '0 0 4px 0',
+                    fontSize: 16,
+                    fontWeight: 'bold',
+                    color: '#23272b',
+                  }}
+                >
+                  {title}
+                </p>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 14,
+                    lineHeight: '22px',
+                    color: '#555b61',
+                  }}
+                >
+                  {body}
+                </p>
               </td>
             </tr>
           </tbody>

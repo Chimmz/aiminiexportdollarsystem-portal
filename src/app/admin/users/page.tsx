@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RoleSelect } from '@/components/admin/role-select';
+import { SendMentorContactsTipEmailCard } from '@/components/admin/send-mentor-contacts-tip-email-card';
 import { getAdminUsersList } from '@/lib/actions/admin-actions';
 
 const STATUS_BADGE_VARIANT: Record<string, 'default' | 'secondary' | 'destructive'> = {
@@ -20,6 +21,19 @@ export default async function AdminUsersPage() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">Users</h1>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Send mentor contacts tip</CardTitle>
+          <CardDescription>
+            Sends a one-off &quot;ask your AI mentor for real contacts&quot; tip via Resend, from
+            Chima&apos;s address, to one user at a time.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SendMentorContactsTipEmailCard users={users} />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

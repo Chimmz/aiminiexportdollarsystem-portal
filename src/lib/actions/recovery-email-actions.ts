@@ -34,8 +34,10 @@ const CONTINUE_CHECKOUT_URL =
   'https://aipoweredminiexportdollarsystem.online/?utm_source=email&utm_medium=email&utm_campaign=checkout_recovery&utm_content=email_1';
 
 // Shared by the send action and the preview action below -- both need the
-// same lead lookup, firstName derivation and rendered html.
-async function renderForLead(leadId: string): Promise<{ html: string; firstName: string; email: string }> {
+// same lead lookup, firstName derivation, rendered html and subject.
+async function renderForLead(
+  leadId: string,
+): Promise<{ html: string; subject: string; firstName: string; email: string }> {
   const supabase = createServiceClient();
   const { data: lead, error } = await supabase
     .from('leads')
@@ -49,39 +51,58 @@ async function renderForLead(leadId: string): Promise<{ html: string; firstName:
 
   const firstName = lead.name?.split(' ')[0] || 'there';
   const html = await render(CheckoutRecovery1Email({ firstName, continueUrl: CONTINUE_CHECKOUT_URL }));
+  const subject = `${firstName}, what changed your mind?`;
 
-  return { html, firstName, email: lead.email };
+  return { html, subject, firstName, email: lead.email };
 }
 
 // Read-only -- used by the admin UI to show exactly what a send would
-// produce, with the real lead's name already inserted, before anything
-// actually goes out.
-export async function getCheckoutRecovery1EmailPreviewHtml(leadId: string): Promise<string> {
+// produce, including the subject line (which never appears inside the
+// rendered HTML itself), before anything actually goes out.
+export async function getCheckoutRecovery1EmailPreviewHtml(
+  leadId: string,
+): Promise<{ html: string; subject: string }> {
   await requireAdmin();
-  const { html } = await renderForLead(leadId);
-  return html;
+  const { html, subject } = await renderForLead(leadId);
+  return { html, subject };
 }
 
 export type SendCheckoutRecovery1EmailResult =
   | { status: 'sent' }
   | { status: 'error'; message: string };
 
-export async function sendCheckoutRecovery1Email(leadId: string): Promise<SendCheckoutRecovery1EmailResult> {
+// Admin can overwrite the subject in the UI before sending -- strip any
+// stray newline so a pasted subject can't slip extra headers into the
+// Resend call (basic header-injection hygiene, not a trust boundary issue
+// since only admins reach this).
+function sanitizeSubject(subject: string, fallback: string): string {
+  const cleaned = subject.replace(/[\r\n]+/g, ' ').trim();
+  return cleaned || fallback;
+}
+
+export async function sendCheckoutRecovery1Email(
+  leadId: string,
+  subjectOverride?: string,
+): Promise<SendCheckoutRecovery1EmailResult> {
   await requireAdmin();
 
-  let rendered: { html: string; firstName: string; email: string };
+  let rendered: { html: string; subject: string; firstName: string; email: string };
   try {
     rendered = await renderForLead(leadId);
   } catch (err) {
     return { status: 'error', message: err instanceof Error ? err.message : 'Lead not found' };
   }
 
+  const subject = subjectOverride
+    ? sanitizeSubject(subjectOverride, rendered.subject)
+    : rendered.subject;
+
   const resend = getResendClient();
   const { error: sendError } = await resend.emails.send({
     from: RECOVERY_FROM_ADDRESS,
     replyTo: RECOVERY_REPLY_TO,
     to: rendered.email,
-    subject: `${rendered.firstName}, what changed your mind?`,
+    subject,
     html: rendered.html,
   });
 

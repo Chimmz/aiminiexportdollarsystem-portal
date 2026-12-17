@@ -54,7 +54,9 @@ export default async function AdminLeadsPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <SendRecoveryEmailCard leads={leads.filter((lead) => lead.funnelStage !== 'converted')} />
+          <SendRecoveryEmailCard
+            leads={leads.filter((lead) => lead.funnelStage !== 'paid' && lead.funnelStage !== 'converted')}
+          />
         </CardContent>
       </Card>
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -24,15 +25,22 @@ export function SendRecoveryEmailCard({ leads }: { leads: AdminLeadRow[] }) {
   // Keyed to the lead it was rendered for, so switching leads shows a
   // loading state (preview.leadId !== leadId) without a separate loading
   // flag that would need setting synchronously inside the effect.
-  const [preview, setPreview] = useState<{ leadId: string; html: string } | null>(null);
+  const [preview, setPreview] = useState<{ leadId: string; html: string; subject: string } | null>(null);
+  // The editable subject shown in the input -- seeded from the default
+  // each time a new lead's preview loads, but left alone after that so
+  // typing isn't clobbered by anything re-running this effect.
+  const [subject, setSubject] = useState('');
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
     if (!leadId) return;
     let cancelled = false;
     getCheckoutRecovery1EmailPreviewHtml(leadId)
-      .then((html) => {
-        if (!cancelled) setPreview({ leadId, html });
+      .then(({ html, subject: defaultSubject }) => {
+        if (!cancelled) {
+          setPreview({ leadId, html, subject: defaultSubject });
+          setSubject(defaultSubject);
+        }
       })
       .catch((err) => {
         if (!cancelled) {
@@ -52,7 +60,7 @@ export function SendRecoveryEmailCard({ leads }: { leads: AdminLeadRow[] }) {
     if (!leadId) return;
     setPending(true);
     try {
-      const result = await sendCheckoutRecovery1Email(leadId);
+      const result = await sendCheckoutRecovery1Email(leadId, subject);
       if (result.status === 'sent') {
         toast('Email sent', { description: 'Recovery email 1 sent via Resend.' });
       } else {
@@ -84,6 +92,19 @@ export function SendRecoveryEmailCard({ leads }: { leads: AdminLeadRow[] }) {
         <Button size="sm" onClick={handleClick} disabled={pending || !leadId}>
           {pending ? 'Sending…' : 'Send recovery email 1'}
         </Button>
+
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!preview || preview.leadId !== leadId}
+          onClick={() => {
+            if (!preview) return;
+            navigator.clipboard.writeText(preview.html);
+            toast('Copied', { description: 'Paste this into Hostinger’s HTML/source view.' });
+          }}
+        >
+          Copy HTML
+        </Button>
       </div>
 
       {leadId && (
@@ -91,13 +112,23 @@ export function SendRecoveryEmailCard({ leads }: { leads: AdminLeadRow[] }) {
           {isLoadingPreview ? (
             <p className="p-4 text-sm text-muted-foreground">Loading preview…</p>
           ) : preview ? (
-            <iframe
-              key={leadId}
-              srcDoc={preview.html}
-              sandbox=""
-              title="Recovery email preview"
-              className="h-[800px] w-full bg-white"
-            />
+            <>
+              <div className="flex items-center gap-2 border-b bg-background px-4 py-2">
+                <span className="text-sm text-muted-foreground">Subject:</span>
+                <Input
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="h-8 flex-1 text-sm"
+                />
+              </div>
+              <iframe
+                key={leadId}
+                srcDoc={preview.html}
+                sandbox=""
+                title="Recovery email preview"
+                className="h-[800px] w-full bg-white"
+              />
+            </>
           ) : null}
         </div>
       )}
